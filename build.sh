@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# NTP-16 build helper. Fetches a pinned copy of Akai's MPC Plugin SDK into .sdk/, stages this project into it,
+# builds for 32-bit and 64-bit MPCs, runs the SDK's host-simulator checks and packages a zip.
+#
+#   ./build.sh            build + host-simulator test + package     (outputs: build/, dist/)
+#   ./build.sh test       native DSP test harness (needs g++)       (WAVs in build/test-audio/)
+#   ./build.sh art        regenerate assets/page_*.png              (needs Pillow)
+#   ./build.sh screens    regenerate docs/images/screen-*.png       (needs Pillow; run a build first)
+#   ./build.sh install IP copy dist/*.zip to an MPC over the network (needs MPC developer mode; see docs/BUILDING.md)
+#   ./build.sh clean      remove build/, dist/ and .sdk/
+set -euo pipefail
+cd "$(dirname "$0")"
+
+SDK_URL="https://github.com/inmusic-software/mpc-plugin-builder-sdk.git"
+SDK_REF="c2a720c87dd68cec2d95fe0382099f9b279c3707"     # SDK commit this project was built and tested against
+SDK=".sdk"; NAME="NTP-16"; FOLDER="Soap Box Rocket - VST - NTP-16"
+
+setup_sdk() {
+  if [ ! -d "$SDK/.git" ]; then mkdir -p "$SDK"; git -C "$SDK" init -q; git -C "$SDK" remote add origin "$SDK_URL"; fi
+  if [ "$(git -C "$SDK" rev-parse HEAD 2>/dev/null || echo none)" != "$SDK_REF" ]; then
+    echo ">> fetching MPC Plugin SDK @ ${SDK_REF:0:10}"
+    if ! git -C "$SDK" fetch -q --depth 1 origin "$SDK_REF"; then
+      echo "!! could not fetch the pinned SDK commit; using the latest SDK instead (build may differ)"
+      git -C "$SDK" fetch -q --depth 1 origin HEAD
+    fi
+    git -C "$SDK" checkout -q FETCH_HEAD
+  fi
+}
+stage() {
+  rm -rf "$SDK/plugins/$NAME"; mkdir -p "$SDK/plugins/$NAME"
+  cp -r plugin.json ui.json src assets "$SDK/plugins/$NAME/"
+}
+
+cmd="${1:-build}"
+case "$cmd" in
+  build)
+    setup_sdk; stage
+    (cd "$SDK" && python3 tools/build.py "plugins/$NAME")
+    NATIVE=$(find "$SDK/plugins/$NAME/build/native" -maxdepth 1 -type f \( -name '*.so' -o -name '*.dylib' -o -name '*.dll' \) | head -1)
+    [ -n "$NATIVE" ] || { echo "!! native test build not found"; exit 1; }
+    (cd "$SDK" && .sdk-tools/host_sim "plugins/$NAME/build/native/$(basename "$NATIVE")" test --seconds 3 --wav "plugins/$NAME/build/test.wav")
+    (cd "$SDK" && python3 tools/package.py "plugins/$NAME")
+    rm -rf build dist; mkdir -p build dist
+    cp -r "$SDK/plugins/$NAME/build/$FOLDER" build/; cp "$SDK/plugins/$NAME/build/test.wav" build/host-sim-test.wav
+    cp "$SDK/plugins/$NAME"/dist/*.zip dist/
+    echo; echo "Plugin folder: build/$FOLDER"; echo "Release zip:   $(ls dist/*.zip)" ;;
+  test)
+    setup_sdk; mkdir -p build
+    g++ -O2 -std=c++17 -I "$SDK/framework" tests/dsp_test.cpp -o build/dsp_test
+    ./build/dsp_test build/test-audio ;;
+  art)     python3 art/make_art.py ;;
+  screens) python3 tools/render_screens.py --skin "build/$FOLDER/Plugin Skins" --assets assets --out docs/images ;;
+  install)
+    [ -n "${2:-}" ] || { echo "usage: ./build.sh install <mpc-ip>"; exit 1; }
+    setup_sdk; ZIP=$(ls dist/*.zip | head -1); python3 "$SDK/tools/mpc_remote.py" "$2" add "$ZIP" ;;
+  clean)   rm -rf build dist "$SDK" ;;
+  *)       sed -n '2,11p' "$0"; exit 1 ;;
+esac

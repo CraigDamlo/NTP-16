@@ -1,0 +1,17 @@
+{
+  "name": "NTP-16",
+  "manufacturer": "Soap Box Rocket",
+  "version": "1.0.0",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "SmGW",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "category": "Synth",
+  "file32": "VST/ntp-16-arm32.so",
+  "file64": "VST/ntp-16-arm64.so",
+  "description": "NTP-16: a 16-slot DCO-style oscillator stack synth. Unison, octave and fifth stacks, detune, drift, phase sync, FM and a per-note ADSR, with a Soviet-industrial nuclear-rocket control panel.",
+  "author": "Soap Box Rocket",
+  "url": "",
+  "license": "MIT"
+}

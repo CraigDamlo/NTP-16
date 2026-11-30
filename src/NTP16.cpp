@@ -1,0 +1,384 @@
+// NTP16.cpp - NTP-16: a 16-slot DCO-style oscillator stack synth for the MPC.
+//
+// SPDX-License-Identifier: MIT
+// By Soap Box Rocket. Inspired by the *concept* of multi-voice digitally controlled
+// oscillators (many saw/pulse waves from one core, with unison/octave stacks, detune,
+// drift and phase sync). Written from public descriptions of the behaviour only.
+//
+// Signal flow, per note (up to 8 notes):
+//   16 slots, each a band-limited (PolyBLEP) saw + pulse sharing one phase
+//     slot pitch = note + coarse + fine + layout offset (unison / octaves / fifths)
+//                  + spread (even or random static detune) + drift (slow random walk)
+//     FM: one sine modulator per note scales every slot's frequency
+//     sync: phases are reset on note-on (and optionally repeatedly) with a skew
+//   -> slots panned across the stereo field (Width) -> ADSR * velocity
+//   -> sum of notes -> Drive (tanh) -> Volume -> out
+//
+// CPU: total oscillators = Voices x Notes. Default 8 x 4 = 32. Maximum is 16 x 8 = 128.
+//
+// Parameter order below is PERMANENT once projects exist: append only.
+
+#include "mpc_plugin.h"
+#include "dsp/math.h"
+#include "dsp/oscillator.h"
+#include "dsp/adsr.h"
+#include "dsp/smoother.h"
+#include "dsp/voice.h"
+#include "dsp/noise.h"
+
+using namespace mpc::dsp;
+
+class NTP16 : public mpc::Plugin
+{
+public:
+    enum Params
+    {
+        kVolume, kVoices, kLayout, kOctaves, kNotes,
+        kCoarse, kFine, kWave, kPwm,
+        kSpread, kSpreadMode, kDrift,
+        kDrive, kWidth, kBend,
+        kSyncMode, kSyncRate, kSyncSkew,
+        kFmDepth, kFmRatio,
+        kAttack, kDecay, kSustain, kRelease,
+        kNumParams
+    };
+
+    static constexpr char kUid[5] = "SmGW";   // must match "uid" in plugin.json
+
+    static mpc::PluginInfo makeInfo()
+    {
+        mpc::PluginInfo info;
+        info.name         = "NTP-16";
+        info.vendor       = "Soap Box Rocket";   // must match plugin.json "manufacturer"
+        info.uniqueId     = MPC_FOURCC(kUid[0], kUid[1], kUid[2], kUid[3]);
+        info.version      = 1000;
+        info.isInstrument = true;
+        info.numInputs    = 0;
+        info.numOutputs   = 2;
+        info.tailSamples  = 0;
+        return info;
+    }
+
+    NTP16() : mpc::Plugin(makeInfo())
+    {
+        using namespace mpc;
+        // Parameter 0 is nudged by the host on load: Volume is harmless.
+        addParam(floatParam (kIdVolume,  "Volume",      -40.0f, 6.0f, -6.0f, "dB", 1));
+        addParam(intParam   ("voices",   "Voices",      1, 16, 8));
+        addParam(choiceParam("layout",   "Layout",      {"Unison", "Octaves", "Fifths"}, 0));
+        addParam(intParam   ("octaves",  "Octaves",     1, 6, 3));
+        addParam(intParam   ("notes",    "Notes",       1, 8, 4));
+        addParam(intParam   ("coarse",   "Coarse",      -36, 36, 0, "st"));
+        addParam(floatParam ("fine",     "Fine",        -100.0f, 100.0f, 0.0f, "ct", 0));
+        addParam(floatParam ("wave",     "Wave",        0.0f, 100.0f, 0.0f, "%", 0));
+        addParam(floatParam ("pwm",      "PWM",         5.0f, 95.0f, 50.0f, "%", 0));
+        addParam(floatParam ("spread",   "Spread",      0.0f, 100.0f, 30.0f, "%", 0));
+        addParam(choiceParam("sprmode",  "Spread Mode", {"Even", "Random"}, 0));
+        addParam(floatParam ("drift",    "Drift",       0.0f, 100.0f, 15.0f, "%", 0));
+        addParam(floatParam ("drive",    "Drive",       0.0f, 100.0f, 0.0f, "%", 0));
+        addParam(floatParam ("width",    "Width",       0.0f, 100.0f, 50.0f, "%", 0));
+        addParam(intParam   ("bend",     "Bend",        0, 24, 2, "st"));
+        addParam(choiceParam("syncmode", "Sync Mode",   {"Free", "Note", "Loop"}, 1));
+        addParam(logParam   ("syncrate", "Sync Rate",   0.05f, 20.0f, 1.0f, "Hz", 2));
+        addParam(floatParam ("syncskew", "Sync Skew",   0.0f, 100.0f, 0.0f, "%", 0));
+        addParam(floatParam ("fmdepth",  "FM Depth",    0.0f, 100.0f, 0.0f, "%", 0));
+        addParam(logParam   ("fmratio",  "FM Ratio",    0.25f, 8.0f, 1.0f, "x", 2));
+        addParam(logParam   ("attack",   "Attack",      1.0f, 5000.0f, 5.0f, "ms", 0));
+        addParam(logParam   ("decay",    "Decay",       1.0f, 5000.0f, 300.0f, "ms", 0));
+        addParam(floatParam ("sustain",  "Sustain",     0.0f, 100.0f, 80.0f, "%", 0));
+        addParam(logParam   ("release",  "Release",     1.0f, 5000.0f, 250.0f, "ms", 0));
+
+        if (numParams() != kNumParams) mpc::log("NTP-16: parameter count mismatch (%d vs %d)", numParams(), (int)kNumParams);
+
+        // Per-slot constants: random static detune pattern and drift state.
+        Xorshift32 rng(0xC0FFEE11u);
+        for (int k = 0; k < kSlots; ++k) { rand_[k] = rng.nextBipolar(); drift_[k] = 0.0f; driftTarget_[k] = rng.nextBipolar(); }
+
+        auto program = [this](const char* name, std::initializer_list<std::pair<int, float>> overrides)
+        {
+            std::vector<float> v((size_t)numParams());
+            for (int i = 0; i < numParams(); ++i) v[(size_t)i] = param(i).def;
+            for (const auto& o : overrides) v[(size_t)o.first] = o.second;
+            addProgram(name, std::move(v));
+        };
+        program("Init Core", {});
+        program("Phoebus Bass", {{kVoices, 12}, {kNotes, 1}, {kCoarse, -12}, {kSpread, 35}, {kDrift, 10}, {kWave, 20},
+                                 {kSyncMode, 1}, {kSyncSkew, 0}, {kDrive, 30}, {kWidth, 30},
+                                 {kAttack, 2}, {kDecay, 300}, {kSustain, 60}, {kRelease, 80}});
+        program("Rover Pad",    {{kVoices, 16}, {kNotes, 6}, {kLayout, 1}, {kOctaves, 2}, {kSpread, 60}, {kSpreadMode, 1},
+                                 {kDrift, 40}, {kWave, 30}, {kSyncMode, 0}, {kWidth, 85},
+                                 {kAttack, 900}, {kDecay, 1500}, {kSustain, 80}, {kRelease, 1400}});
+        program("Kiwi Strings", {{kVoices, 12}, {kNotes, 6}, {kSpread, 45}, {kDrift, 30}, {kWave, 0}, {kSyncMode, 0}, {kWidth, 90},
+                                 {kAttack, 400}, {kDecay, 800}, {kSustain, 85}, {kRelease, 600}});
+        program("NERVA Brass",  {{kVoices, 6}, {kNotes, 4}, {kLayout, 1}, {kOctaves, 3}, {kSpread, 15}, {kWave, 60}, {kPwm, 35},
+                                 {kDrive, 40}, {kSyncMode, 1}, {kSyncSkew, 30}, {kWidth, 40},
+                                 {kAttack, 80}, {kDecay, 400}, {kSustain, 70}, {kRelease, 200}});
+        program("Pewee Lead",   {{kVoices, 4}, {kNotes, 1}, {kSpread, 20}, {kWave, 70}, {kPwm, 40}, {kFmDepth, 20}, {kFmRatio, 2.0f},
+                                 {kDrive, 25}, {kSyncMode, 0},
+                                 {kAttack, 5}, {kDecay, 200}, {kSustain, 80}, {kRelease, 150}});
+        program("Flux Flanger", {{kVoices, 8}, {kNotes, 4}, {kSpread, 15}, {kSyncMode, 2}, {kSyncRate, 0.5f}, {kSyncSkew, 0},
+                                 {kWidth, 70}, {kAttack, 20}, {kDecay, 600}, {kSustain, 85}, {kRelease, 400}});
+    }
+
+    // ----- lifecycle --------------------------------------------------------
+    void prepare(double sampleRate, int /*maxBlockSize*/) override
+    {
+        sr_ = (float)sampleRate;
+        for (auto& v : voices_) { v.env.setSampleRate(sampleRate); v.mod.setSampleRate(sampleRate); }
+        vol_.setTime(10.0f, sampleRate);
+        vol_.snap(dbToGain(get(kVolume)));
+    }
+
+    void reset() override
+    {
+        for (auto& v : voices_) { v.env.reset(); v.note = -1; v.syncPhase = 0.0f; }
+        alloc_.reset();
+        vol_.snap(dbToGain(get(kVolume)));
+    }
+
+    // ----- audio ------------------------------------------------------------
+    void process(mpc::ProcessContext& ctx) override
+    {
+        updateBlockSettings(ctx);
+
+        int pos = 0;
+        for (int e = 0; e < ctx.numMidiEvents; ++e)
+        {
+            const mpc::MidiEvent& ev = ctx.midi[e];
+            if (ev.sampleOffset > pos) { render(ctx, pos, ev.sampleOffset); pos = ev.sampleOffset; }
+            handleMidi(ev);
+        }
+        render(ctx, pos, ctx.numFrames);
+
+        // Master: drive (tanh), compensation, volume.
+        float* L = ctx.outputs[0];
+        float* R = ctx.numOutputs > 1 ? ctx.outputs[1] : ctx.outputs[0];
+        const float dg = 1.0f + s_.drive * 4.0f;
+        const float comp = 1.0f / (1.0f + s_.drive * 0.8f);
+        for (int i = 0; i < ctx.numFrames; ++i)
+        {
+            const float g = vol_.process();
+            L[i] = fastTanh(L[i] * dg) * comp * g;
+            if (R != L) R[i] = fastTanh(R[i] * dg) * comp * g;
+        }
+    }
+
+private:
+    static constexpr const char* kIdVolume = "volume";
+    static constexpr int kSlots = 16;
+    static constexpr int kNumVoices = 8;
+    static constexpr int kChunk = 32;
+
+    struct Voice
+    {
+        ADSR env;
+        WavetableSine mod;               // FM modulator
+        float phase[kSlots] = {0};
+        float inc[kSlots] = {0};
+        float syncPhase = 0.0f;
+        float velGain = 1.0f;
+        int note = -1;
+    };
+
+    struct Settings
+    {
+        int nSlots = 8, layout = 0, octaves = 3, notes = 4, syncMode = 1, spreadMode = 0;
+        float coarse = 0, fine = 0, waveMix = 0, pw = 0.5f, spread = 0, drift = 0, drive = 0, width = 0;
+        float syncRate = 1, syncSkew = 0, fmDepth = 0, fmRatio = 1, dc = 0;
+    } s_{};
+
+    static float polyBlep(float t, float dt)
+    {
+        if (t < dt) { t /= dt; return t + t - t * t - 1.0f; }
+        if (t > 1.0f - dt) { t = (t - 1.0f) / dt; return t * t + t + t + 1.0f; }
+        return 0.0f;
+    }
+
+    static int layoutSemis(int layout, int k, int octaves)
+    {
+        static const int fifths[12] = {0, 7, 12, 19, 24, 31, 36, 43, 48, 55, 60, 67};
+        if (layout == 1) return 12 * ((k % octaves) - octaves / 2);
+        if (layout == 2) return fifths[k % (octaves * 2)] - 12 * (octaves / 2);
+        return 0;
+    }
+
+    void updateBlockSettings(mpc::ProcessContext& ctx)
+    {
+        s_.nSlots   = getInt(kVoices);
+        s_.layout   = getInt(kLayout);
+        s_.octaves  = getInt(kOctaves);
+        s_.notes    = getInt(kNotes);
+        s_.coarse   = (float)getInt(kCoarse);
+        s_.fine     = get(kFine);
+        s_.waveMix  = get(kWave) * 0.01f;
+        s_.pw       = get(kPwm) * 0.01f;
+        s_.spread   = get(kSpread) * 0.01f;
+        s_.spreadMode = getInt(kSpreadMode);
+        s_.drift    = get(kDrift) * 0.01f;
+        s_.drive    = get(kDrive) * 0.01f;
+        s_.width    = get(kWidth) * 0.01f;
+        s_.syncMode = getInt(kSyncMode);
+        s_.syncRate = get(kSyncRate);
+        s_.syncSkew = get(kSyncSkew) * 0.01f;
+        s_.fmDepth  = get(kFmDepth) * 0.01f;
+        s_.fmRatio  = get(kFmRatio);
+        s_.dc       = s_.waveMix * (2.0f * s_.pw - 1.0f);   // mean of the pulse, removed from the output
+        alloc_.setBendRange((float)getInt(kBend));
+        vol_.setTarget(dbToGain(get(kVolume)));
+
+        const float a = get(kAttack), d = get(kDecay), su = get(kSustain) * 0.01f, r = get(kRelease);
+        for (auto& v : voices_) v.env.set(a, d, su, r);
+
+        // Drift: every ~0.4 s pick new random targets; glide towards them each block.
+        const float dt = (float)ctx.numFrames / sr_;
+        driftTimer_ -= dt;
+        if (driftTimer_ <= 0.0f)
+        {
+            driftTimer_ = 0.4f;
+            for (int k = 0; k < kSlots; ++k) driftTarget_[k] = rng_.nextBipolar();
+        }
+        const float dc = 1.0f - std::exp(-dt / 0.35f);
+        for (int k = 0; k < kSlots; ++k) drift_[k] += (driftTarget_[k] - drift_[k]) * dc;
+
+        // Per-slot pitch ratio, level and stereo position (control rate: 16 exp2/cos/sin per block).
+        const int n = s_.nSlots;
+        const float slotGain = 0.5f / std::sqrt((float)n);
+        for (int k = 0; k < kSlots; ++k)
+        {
+            const float u = (s_.spreadMode == 1) ? rand_[k] : (n > 1 ? ((float)k / (float)(n - 1)) * 2.0f - 1.0f : 0.0f);
+            const float cents = u * s_.spread * 40.0f + drift_[k] * s_.drift * 20.0f;
+            const float semis = (float)layoutSemis(s_.layout, k, s_.octaves) + cents * 0.01f;
+            ratio_[k] = std::exp2(semis * (1.0f / 12.0f));
+            // Alternate slots left/right, outermost last; width 0 = all centre.
+            const float side = (k & 1) ? 1.0f : -1.0f;
+            const float mag = n > 1 ? (float)((k >> 1) + 1) / (float)((n + 1) >> 1) : 0.0f;
+            float gl, gr; equalPowerPan(side * mag * s_.width, gl, gr);
+            wl_[k] = gl * 1.41421356f * slotGain;
+            wr_[k] = gr * 1.41421356f * slotGain;
+        }
+    }
+
+    void resetPhases(Voice& v)
+    {
+        for (int k = 0; k < kSlots; ++k) v.phase[k] = wrapPhase(s_.syncSkew * (float)k / (float)s_.nSlots);
+    }
+
+    void killOldest()
+    {
+        int best = -1;
+        for (int i = 0; i < kNumVoices; ++i)
+            if (alloc_.isActive(i) && (best < 0 || alloc_.slot(i).order < alloc_.slot(best).order)) best = i;
+        if (best >= 0) { voices_[best].env.reset(); alloc_.voiceFinished(best); }
+    }
+
+    void handleMidi(const mpc::MidiEvent& ev)
+    {
+        if (ev.isNoteOn())
+        {
+            for (int guard = 0; guard < kNumVoices && alloc_.numActive() >= s_.notes; ++guard) killOldest();
+            const int vi = alloc_.noteOn(ev.note(), ev.velocity());
+            Voice& v = voices_[vi];
+            v.note = ev.note();
+            v.velGain = 0.25f + 0.75f * ((float)ev.velocity() / 127.0f);
+            v.syncPhase = 0.0f;
+            if (s_.syncMode == 0) { for (int k = 0; k < kSlots; ++k) v.phase[k] = rng_.nextFloat(); }   // free-running start
+            else resetPhases(v);
+            v.env.reset();
+            v.env.noteOn();
+        }
+        else if (ev.isNoteOff())
+        {
+            const int vi = alloc_.noteOff(ev.note());
+            if (vi >= 0) voices_[vi].env.noteOff();
+        }
+        else if (ev.isAllNotesOff())
+        {
+            alloc_.allNotesOff([this](int vi) { voices_[vi].env.noteOff(); });
+        }
+        else if (ev.isController() && ev.controller() == 64)
+        {
+            alloc_.setSustain(ev.controllerValue() >= 64, [this](int vi) { voices_[vi].env.noteOff(); });
+        }
+        else if (ev.isPitchBend())
+        {
+            alloc_.setPitchBend(ev.pitchBend());
+        }
+    }
+
+    void render(mpc::ProcessContext& ctx, int from, int to)
+    {
+        float* L = ctx.outputs[0];
+        float* R = ctx.numOutputs > 1 ? ctx.outputs[1] : ctx.outputs[0];
+        while (from < to)
+        {
+            const int n = (to - from) < kChunk ? (to - from) : kChunk;
+            for (int vi = 0; vi < kNumVoices; ++vi)
+            {
+                Voice& v = voices_[vi];
+                if (!v.env.isActive()) continue;
+                renderVoice(v, L + from, R + from, n, L != R);
+                if (!v.env.isActive()) alloc_.voiceFinished(vi);
+            }
+            from += n;
+        }
+    }
+
+    void renderVoice(Voice& v, float* outL, float* outR, int n, bool stereo)
+    {
+        const float hz = alloc_.noteToHz((float)v.note + s_.coarse + s_.fine * 0.01f);
+        const float baseInc = hz / sr_;
+        const int slots = s_.nSlots;
+        for (int k = 0; k < slots; ++k) v.inc[k] = std::fmin(baseInc * ratio_[k], 0.45f);
+        const bool fm = s_.fmDepth > 0.001f;
+        if (fm) v.mod.setFrequency(hz * s_.fmRatio);
+        const bool loopSync = s_.syncMode == 2;
+        const float syncInc = s_.syncRate / sr_;
+        const float mix = s_.waveMix, pw = s_.pw, dc = s_.dc;
+        const bool useSaw = mix < 0.999f, usePulse = mix > 0.001f;
+
+        for (int i = 0; i < n; ++i)
+        {
+            if (loopSync)
+            {
+                v.syncPhase += syncInc;
+                if (v.syncPhase >= 1.0f) { v.syncPhase -= 1.0f; resetPhases(v); }
+            }
+            const float fmScale = fm ? 1.0f + s_.fmDepth * 0.5f * v.mod.process() : 1.0f;
+            float sumL = 0.0f, sumR = 0.0f;
+            for (int k = 0; k < slots; ++k)
+            {
+                float inc = v.inc[k] * fmScale;
+                if (inc > 0.49f) inc = 0.49f;
+                float t = v.phase[k];
+                const float b0 = polyBlep(t, inc);
+                float y = 0.0f;
+                if (useSaw)   y += (1.0f - mix) * ((2.0f * t - 1.0f) - b0);
+                if (usePulse)
+                {
+                    float p = (t < pw ? 1.0f : -1.0f) + b0;
+                    float t2 = t + 1.0f - pw; if (t2 >= 1.0f) t2 -= 1.0f;
+                    p -= polyBlep(t2, inc);
+                    y += mix * p - dc;   // dc = mix * (2*pw-1): the pulse's mean, removed so PWM does not shift the output
+                }
+                t += inc; if (t >= 1.0f) t -= 1.0f;
+                v.phase[k] = t;
+                sumL += y * wl_[k];
+                sumR += y * wr_[k];
+            }
+            const float g = v.env.process() * v.velGain;
+            outL[i] += sumL * g;
+            if (stereo) outR[i] += sumR * g;
+        }
+    }
+
+    float sr_ = 44100.0f;
+    Voice voices_[kNumVoices];
+    VoiceAllocator<kNumVoices> alloc_;
+    Smoother vol_;
+    Xorshift32 rng_{0xBADC0DEu};
+    float ratio_[kSlots] = {1}, wl_[kSlots] = {1}, wr_[kSlots] = {1};
+    float rand_[kSlots] = {0}, drift_[kSlots] = {0}, driftTarget_[kSlots] = {0};
+    float driftTimer_ = 0.0f;
+};
+
+MPC_PLUGIN_ENTRY(NTP16)

@@ -1,0 +1,133 @@
+{
+  "kit": {
+    "theme": "amber",
+    "accent": "ffe0552a"
+  },
+  "qlinkGroups": "columns",
+  "pages": [
+    {
+      "name": "FLOW",
+      "background": "page_flow.png",
+      "controls": [
+        {
+          "param": "Coarse",
+          "widget": "knob",
+          "polarity": "bipolar"
+        },
+        {
+          "param": "Voices",
+          "widget": "knob"
+        },
+        {
+          "param": "Spread",
+          "widget": "knob"
+        },
+        {
+          "param": "Volume",
+          "widget": "fader"
+        },
+        {
+          "param": "Fine",
+          "widget": "knob",
+          "polarity": "bipolar"
+        },
+        {
+          "param": "Layout",
+          "widget": "switch"
+        },
+        {
+          "param": "Spread Mode",
+          "widget": "switch"
+        },
+        {
+          "param": "Drive",
+          "widget": "knob"
+        },
+        {
+          "param": "Wave",
+          "widget": "knob"
+        },
+        {
+          "param": "Octaves",
+          "widget": "knob"
+        },
+        {
+          "param": "Drift",
+          "widget": "knob"
+        },
+        {
+          "param": "Width",
+          "widget": "knob"
+        },
+        {
+          "param": "PWM",
+          "widget": "knob"
+        },
+        {
+          "param": "Notes",
+          "widget": "knob"
+        },
+        "empty",
+        {
+          "param": "Bend",
+          "widget": "knob"
+        }
+      ]
+    },
+    {
+      "name": "CONTROL",
+      "background": "page_ctrl.png",
+      "controls": [
+        {
+          "param": "Sync Mode",
+          "widget": "switch"
+        },
+        {
+          "param": "FM Depth",
+          "widget": "knob"
+        },
+        {
+          "param": "Attack",
+          "widget": "fader"
+        },
+        "empty",
+        {
+          "param": "Sync Rate",
+          "widget": "knob"
+        },
+        {
+          "param": "FM Ratio",
+          "widget": "knob"
+        },
+        {
+          "param": "Decay",
+          "widget": "fader"
+        },
+        "empty",
+        {
+          "param": "Sync Skew",
+          "widget": "knob"
+        },
+        "empty",
+        {
+          "param": "Sustain",
+          "widget": "fader"
+        },
+        "empty",
+        "empty",
+        "empty",
+        {
+          "param": "Release",
+          "widget": "fader"
+        },
+        "empty"
+      ]
+    }
+  ],
+  "style": {
+    "background": "ff1f221b",
+    "accent": "ffe0552a",
+    "text": "ffe9dcb0",
+    "muted": "ff7b7860"
+  }
+}
