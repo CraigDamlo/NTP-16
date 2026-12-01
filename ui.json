@@ -1,7 +1,7 @@
 {
   "kit": {
     "theme": "amber",
-    "accent": "ffe0552a"
+    "accent": "ffd9794a"
   },
   "qlinkGroups": "columns",
   "pages": [
@@ -125,9 +125,9 @@
     }
   ],
   "style": {
-    "background": "ff1f221b",
-    "accent": "ffe0552a",
-    "text": "ffe9dcb0",
-    "muted": "ff7b7860"
+    "background": "ff161a1b",
+    "accent": "ffd9794a",
+    "text": "ffece3c6",
+    "muted": "ff8c9c99"
   }
 }

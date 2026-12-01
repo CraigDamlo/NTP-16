@@ -48,8 +48,17 @@ block. WAV files land in `build/test-audio/` so you can listen to them.
   them to the factory programs by index.
 - **Layout:** `ui.json`. Each page is a 4 × 4 grid in reading order (row by row), grouped into Q-Link **columns**. Use the
   parameter's display name, as in the code. See the SDK's `docs/ui-guide.md`.
-- **Artwork:** edit `art/make_art.py`, run `./build.sh art`, then rebuild. It draws only in the free strips around the control
-  cells so nothing covers a knob. The generated PNGs in `assets/` are committed, so ordinary builds do not need Pillow.
+- **Artwork and colours:** `art/make_art.py` draws the panel art. It draws only in the free strips around the control cells so
+  nothing covers a knob. The generated PNGs in `assets/` are committed, so ordinary builds do not need Pillow.
+  - Switch colour palette (art **and** the knob accent colour in `ui.json`) with one command, then rebuild:
+    `python3 art/make_art.py --palette cosmodrome --write-ui && ./build.sh && ./build.sh screens`
+  - Palettes: `swatch-night` (default), `olive`, `mimic`, `cosmodrome`, `uranium`, `hazard`, `balashova-night`, `balashova-paper`, `swatch-paper`. Add your own
+    in the `PALETTES` table. See the comparison in `docs/images/palette-options.png`.
+  - `swatch-*` are drawn from the colours on a 1976 Soviet artificial-leather colorway card signed by Balashova, and add
+    swatch-coloured stage tabs (jade, powder blue, pale yellow, terracotta) on each column.
+  - `balashova-paper` and `swatch-paper` are **light** palettes (cream instrument windows, ink text). The SDK colours a switch's captions with the
+    same text colour as the values, so `./build.sh` runs `tools/patch_skin.py` after the build to make only the switch captions
+    light. It does nothing for dark palettes.
 - **Screenshots:** after a build, `./build.sh screens` re-renders `docs/images/screen-*.png` from the built skin. If you
   change defaults, update the `D` table in `tools/render_screens.py` to match.
 

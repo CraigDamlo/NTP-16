@@ -59,6 +59,13 @@ Full walkthrough, sound-design recipes and troubleshooting: **[User guide](docs/
 | 6 | Pewee Lead | Mono 4-slot pulse lead with a touch of FM |
 | 7 | Flux Flanger | Looping phase sync at 0.5 Hz for a sweeping, flanger-like motion |
 
+## Colour palettes
+
+Nine ready-made palettes (default: Swatch Card Night: Slate & Terracotta), including four inspired by Galina Balashova's Soviet space-station
+illustrations and colorway cards. Switching is one command; see [docs/BUILDING.md](docs/BUILDING.md).
+
+![Palette options](docs/images/palette-options.png)
+
 ## Documentation
 
 | Document | What's in it |
@@ -88,8 +95,9 @@ src/NTP16.cpp          the whole plugin: engine, parameters, factory programs
 ui.json                touch-screen layout (two pages, column Q-Link groups)
 plugin.json            plugin metadata for the MPC
 assets/                panel artwork (generated PNGs, committed so a build needs no Pillow)
-art/make_art.py        generator for the panel artwork
+art/make_art.py        generator for the panel artwork and colour palettes
 tools/render_screens.py  renders the mock-up screenshots from the built skin
+tools/patch_skin.py    post-build fix-up for light palettes (switch caption colour)
 tests/dsp_test.cpp     native offline test harness
 build.sh               build / test / package helper
 docs/                  documentation and screenshots

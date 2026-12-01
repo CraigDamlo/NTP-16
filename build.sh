@@ -36,6 +36,7 @@ case "$cmd" in
   build)
     setup_sdk; stage
     (cd "$SDK" && python3 tools/build.py "plugins/$NAME")
+    python3 tools/patch_skin.py ui.json "$SDK/plugins/$NAME/build/$FOLDER/Plugin Skins"
     NATIVE=$(find "$SDK/plugins/$NAME/build/native" -maxdepth 1 -type f \( -name '*.so' -o -name '*.dylib' -o -name '*.dll' \) | head -1)
     [ -n "$NATIVE" ] || { echo "!! native test build not found"; exit 1; }
     (cd "$SDK" && .sdk-tools/host_sim "plugins/$NAME/build/native/$(basename "$NATIVE")" test --seconds 3 --wav "plugins/$NAME/build/test.wav")
