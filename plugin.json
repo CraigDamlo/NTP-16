@@ -10,7 +10,7 @@
   "category": "Synth",
   "file32": "VST/ntp-16-arm32.so",
   "file64": "VST/ntp-16-arm64.so",
-  "description": "NTP-16: a 16-slot DCO-style oscillator stack synth. Unison, octave and fifth stacks, detune, drift, phase sync, FM and a per-note ADSR, with a Soviet-industrial nuclear-rocket control panel.",
+  "description": "NTP-16: a 16-slot DCO-style oscillator stack synth. Unison, octave and fifth stacks, detune, drift, phase sync, FM and a per-note ADSR with per-stage curves, with a nuclear-rocket control-panel interface.",
   "author": "Soap Box Rocket",
   "url": "",
   "license": "MIT"

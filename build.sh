@@ -3,11 +3,12 @@
 # builds for 32-bit and 64-bit MPCs, runs the SDK's host-simulator checks and packages a zip.
 #
 #   ./build.sh            build + host-simulator test + package     (outputs: build/, dist/)
-#   ./build.sh test       native DSP test harness (needs g++)       (WAVs in build/test-audio/)
+#   ./build.sh test       envelope + wave-shape checks + audio harness (g++)  (WAVs in build/test-audio/)
 #   ./build.sh art        regenerate assets/page_*.png              (needs Pillow)
 #   ./build.sh screens    regenerate docs/images/screen-*.png       (needs Pillow; run a build first)
 #   ./build.sh install IP copy dist/*.zip to an MPC over the network (needs MPC developer mode; see docs/BUILDING.md)
 #   ./build.sh clean      remove build/, dist/ and .sdk/
+#   NO_ENVELOPE_WIDGET=1 ./build.sh   build without the MPC Envelope widget (fallback if the widget misbehaves on hardware)
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -37,6 +38,12 @@ case "$cmd" in
     setup_sdk; stage
     (cd "$SDK" && python3 tools/build.py "plugins/$NAME")
     python3 tools/patch_skin.py ui.json "$SDK/plugins/$NAME/build/$FOLDER/Plugin Skins"
+    if [ -z "${NO_ENVELOPE_WIDGET:-}" ]; then
+      python3 tools/add_envelope.py --skin "$SDK/plugins/$NAME/build/$FOLDER/Plugin Skins" --params "$SDK/plugins/$NAME/build/params.json" --style art/envelope_style.json
+    else
+      echo "NO_ENVELOPE_WIDGET set: building without the MPC Envelope widget (the ENVELOPE page keeps its knobs; the graph area stays blank)"
+    fi
+    (cd "$SDK" && python3 tools/validate.py "plugins/$NAME/build/$FOLDER" --params "plugins/$NAME/build/params.json")
     NATIVE=$(find "$SDK/plugins/$NAME/build/native" -maxdepth 1 -type f \( -name '*.so' -o -name '*.dylib' -o -name '*.dll' \) | head -1)
     [ -n "$NATIVE" ] || { echo "!! native test build not found"; exit 1; }
     (cd "$SDK" && .sdk-tools/host_sim "plugins/$NAME/build/native/$(basename "$NATIVE")" test --seconds 3 --wav "plugins/$NAME/build/test.wav")
@@ -47,6 +54,8 @@ case "$cmd" in
     echo; echo "Plugin folder: build/$FOLDER"; echo "Release zip:   $(ls dist/*.zip)" ;;
   test)
     setup_sdk; mkdir -p build
+    g++ -O2 -std=c++17 tests/env_test.cpp -o build/env_test && ./build/env_test
+    g++ -O2 -std=c++17 tests/wave_test.cpp -o build/wave_test && ./build/wave_test
     g++ -O2 -std=c++17 -I "$SDK/framework" tests/dsp_test.cpp -o build/dsp_test
     ./build/dsp_test build/test-audio ;;
   art)     python3 art/make_art.py ;;

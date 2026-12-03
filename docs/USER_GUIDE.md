@@ -1,11 +1,9 @@
 # NTP-16 user guide
 
 NTP-16 is an instrument plugin for Akai MPC standalone hardware. This guide covers installing it, finding your way around
-the two screens, playing it, and getting good sounds out of it.
+the three screens, playing it, and getting good sounds out of it.
 
-![FLOW page](images/screen-flow.png)
 
-*(Mock-up rendered from the plugin's skin files, not a photo of an MPC.)*
 
 ## 1. Before you start
 
@@ -49,49 +47,93 @@ Play from the pads, a keyboard or the sequencer.
   **Notes = 1** for a monophonic instrument.
 - The factory programs are in the plugin's **preset selector** on the MPC. Choosing one snaps all parameters to its values.
 
-## 4. The two screens
+## 4. The three screens
 
 The panel is a control-room *mimic diagram* of a nuclear thermal rocket. Hydrogen flows left to right through four
 stages, and **each column is one stage**. When you touch a control, the MPC outlines its whole column; the four Q-Link knobs
-of that column then control its four parameters.
+of that column then control its parameters.
 
 ### FLOW page: the sound path
 
+![FLOW page](images/screen-flow.png)
+
 | Column | Stage | Parameters | What it does to the sound |
 |---|---|---|---|
-| 1 | **БАК** (tank) | Coarse, Fine, Wave, PWM | The raw material: pitch, and the saw-to-pulse blend and pulse width |
-| 2 | **ТУРБОНАСОС** (turbopump) | Voices, Layout, Octaves, Notes | How the oscillators are stacked: how many slots, in what intervals, and how many notes |
-| 3 | **РЕАКТОР** (reactor) | Spread, Spread Mode, Drift | Detune and instability across the slots. The 16 glowing **ТВЭЛ** (fuel elements) are the 16 slots |
-| 4 | **СОПЛО** (nozzle) | Volume, Drive, Width, Bend | Output: level, saturation, stereo spread, pitch-bend range |
+| 1 | **TANK** | Coarse, Fine, Wave, PWM | The raw material: pitch, the wave shape (Sine, Triangle, Saw, Pulse) and the pulse width |
+| 2 | **TURBOPUMP** | Voices, Layout, Octaves, Notes | How the oscillators are stacked: how many slots, in what intervals, and how many notes |
+| 3 | **REACTOR** | Spread, Spread Mode, Drift | Detune and instability across the slots. The 16 glowing fuel elements are the 16 slots |
+| 4 | **NOZZLE** | Volume, Drive, Width, Bend | Output: level, saturation, stereo spread, pitch-bend range |
 
-### CONTROL page: sync, FM and envelope
+### CONTROL page: phase sync and FM
 
 ![CONTROL page](images/screen-control.png)
 
 | Column | Stage | Parameters | What it does |
 |---|---|---|---|
-| 1 | **БАРАБАНЫ** (control drums) | Sync Mode, Sync Rate, Sync Skew | Phase sync: when and how the slots' phases are reset |
-| 2 | **КОНТУР** (loop) | FM Depth, FM Ratio | Frequency modulation. The pressure gauge and temperature bar are decoration |
-| 3 | **ПУСК** (start) | Attack, Decay, Sustain, Release | The per-note envelope |
-| 4 | **ЯРД-16** | none | Nameplate |
+| 1 | **CONTROL DRUMS** | Sync Mode, Sync Rate, Sync Skew | Phase sync: when and how the slots' phases are reset |
+| 2 | **COOLANT LOOP** | FM Depth, FM Ratio | Frequency modulation. The pressure gauge and temperature bar are decoration |
+| 3 and 4 | Nameplate | none | The Soap Box Rocket logo and model plate |
+
+### ENVELOPE page: times, sustain and curves
+
+![ENVELOPE page](images/screen-envelope.png)
+
+| Column | Parameters | What it does |
+|---|---|---|
+| 1 | Attack, Decay, Sustain, Release | The per-note envelope |
+| 2 | Atk Curve, Dec Curve, Rel Curve | The shape of each stage |
+| 3 and 4 | (graph) | The envelope drawn live. Drag its handles, or turn the knobs: they control the same parameters |
+
+**What the times mean.** They are real durations, exactly as drawn on the graph's time axis:
+
+- **Attack:** time to rise from the current level to full level.
+- **Decay:** time to fall from full level to the Sustain level.
+- **Sustain:** the level held while the key is down (a level, not a time).
+- **Release:** time to fall from the level at note-off to silence.
+
+**What the curves do.** Each stage has its own curve, from -100% to +100%:
+
+- **0%** is a straight line.
+- **Positive** values are *fast then slow*, like an analog envelope. +100% is strongly exponential. Positive curves on
+  decay and release give a natural, ringing tail; a positive attack curve gives a snappy, plucky start.
+- **Negative** values are the mirror image: *slow then fast*. A negative attack curve gives a swelling, slightly delayed
+  onset; a negative release curve gives a tail that holds, then drops away.
+
+Every stage ends exactly on time, whatever its curve, so the timings on the graph stay true.
+
+**Using the graph.** Drag a round handle to change its stage's time or the sustain level, and drag the small diamond on a
+segment to bend that stage's curve. The knobs and the graph always agree, because they are the same parameters. The graph is
+drawn by the MPC itself, so its details (handle shapes, how it spaces the stages) may differ slightly from the screenshot,
+which is a mock-up. See [Troubleshooting](#7-troubleshooting) if the graph misbehaves.
 
 ### Operating the controls
 
 - **Touch** a control to select its column. **Turn the Q-Link knob** under it, or the **data wheel**, to change it.
 - **Double-tap** a control to open a large edit overlay.
-- Models with fewer than 16 Q-Link knobs reach the same four-parameter groups four at a time.
+- Models with fewer than 16 Q-Link knobs reach the same groups four at a time.
 - Full parameter ranges and defaults are in [PARAMETERS.md](PARAMETERS.md).
 
 ## 5. Sound-design recipes
 
 Starting points, not rules. Start from **Init Core** and change only what is listed.
 
-**Fat unison bass.** Voices 12, Notes 1, Coarse −12, Spread 30 to 40, Wave 20, Sync Mode Note with Skew 0, Drive 30,
-short Decay with Sustain around 60. (This is close to the *Phoebus Bass* program.) Skew 0 puts every slot at the same
-phase on each note-on, which gives a punchy attack before the detune pulls them apart.
+**Fat unison bass.** Voices 12, Notes 1, Coarse -12, Spread 30 to 40, Wave 73 (a touch of pulse over saw), Sync Mode Note with Skew 0, Drive 30. On
+the ENVELOPE page: short Decay (300 ms) with Sustain around 60%, Release 80 ms, Dec Curve and Rel Curve +80%. (This is close
+to the *Phoebus Bass* program.) Skew 0 puts every slot at the same phase on each note-on, which gives a punchy attack before
+the detune pulls them apart.
 
-**Wide, slowly moving pad.** Voices 16, Spread 60 with Spread Mode Random, Drift 40, Sync Mode Free, Width 85, Attack and
-Release near a second or more. (See *Rover Pad*, *Kiwi Strings*.)
+**Wide, slowly moving pad.** Voices 16, Spread 60 with Spread Mode Random, Drift 40, Sync Mode Free, Width 85. Envelope: Attack
+around a second, Release a second or more, curves modest (20 to 50%). (See *Rover Pad*, *Kiwi Strings*.)
+
+**Plucked or percussive.** Short Attack, medium Decay, Sustain near 0, and Atk Curve and Dec Curve at +80 to +100%. The
+stage ends are exact, so Decay is the time the pluck actually takes to fade to the sustain level.
+
+**Swell.** Attack 1 to 2 seconds with Atk Curve at -60% (slow start, quick finish), or at 0% for a steady ramp.
+
+**Glass choir.** Wave at the Sine stop (0%), Voices 16, Layout Octaves with Octaves 3, Spread 25, Drift 30, Sync Free, slow
+Attack and long Release. A stack of pure sines is very smooth. (See *Glass Choir*.) Try a little FM Depth for bell tones.
+
+**Hollow bass.** Wave at the Triangle stop (33%), Voices 6, Notes 1, Coarse -12, light Spread, a little Drive. (See *Hollow Bass*.)
 
 **Octave drone.** Layout Octaves, Octaves 4 to 6, Voices 12 to 16, low Spread, some Drift, long Release. Each slot is
 assigned an octave in turn, so the stack covers the range you choose.
@@ -103,17 +145,23 @@ octaves. Keep Voices modest and Spread low for a cleaner interval.
 detuned slots drift out of phase between resets and snap back together at each reset, which sweeps the spectrum. (See *Flux
 Flanger*.) Very bright settings with fast rates can click; see the tips below.
 
-**Pulse lead with a bite of FM.** Voices 4, Notes 1, Wave 70, PWM 40, FM Depth 20 with FM Ratio 2, a little Drive. (See
+**Pulse lead with a bite of FM.** Voices 4, Notes 1, Wave 90 (mostly pulse), PWM 40, FM Depth 20 with FM Ratio 2, a little Drive. (See
 *Pewee Lead*.)
 
 ## 6. Tips
 
-- **Wave** is a blend: 0% is all saw, 100% is all pulse. **PWM** only matters when Wave is above 0.
+- **Wave** sweeps Sine, Triangle, Saw, Pulse, with a sticky stop at each pure shape (the four glyphs beside the knob's name are
+  the stops). Between stops two neighbouring shapes crossfade, and the readout says so, for example "Tri>Saw 40" (40% of the way
+  from triangle to saw). **PWM** only matters in the pulse zone, above the Saw stop. All shapes are level-matched, so sweeping
+  Wave changes the tone, not the loudness.
+- **Sine** is the purest: a stack of detuned sines sounds like a choir or organ, and it is the cleanest carrier for **FM**.
+  **Triangle** is soft and hollow, good for pads and round basses. **Saw** is the bright classic. **Pulse** is hollow and nasal.
 - **Spread Mode Even** spreads detune in a symmetric ladder; **Random** uses a fixed random pattern per slot.
 - **Sync Mode Free** gives every note random starting phases (organic). **Note** resets phases on each note-on (consistent,
   punchy). **Loop** resets repeatedly at **Sync Rate**.
 - **Sync Skew** is how far apart the phases are fanned out when they are reset: 0% all aligned, 100% spread evenly.
 - **Width** at 0% is mono. At 100% the slots are spread far left and right.
+- **Envelope curves** are per stage: a straight line (0%) sounds clean and clinical, positive curves sound more analog.
 - **Drive** adds saturation and is level-compensated, but the character changes a lot, so re-check **Volume**.
 - **CPU:** total oscillators = **Voices × Notes**. If the MPC crackles or its CPU meter climbs, lower **Voices** or **Notes**.
   Details in [DESIGN.md](DESIGN.md).
@@ -128,6 +176,8 @@ Flanger*.) Very bright settings with fast rates can click; see the tips below.
 | Crackling or high CPU | Reduce **Voices** and/or **Notes**; avoid FM plus Loop sync at maximum Voices on older 32-bit models |
 | Clicks with Loop sync | Lower **Sync Rate**, increase **Spread** slightly, use **Note** mode, or lower **Drive** |
 | The MPC freezes or crashes | Remove the folder from `VST2 Plugins` and restart. Please report what you were doing; see below |
+| The ENVELOPE page's graph is blank, will not drag, or the page does not load | The graph is the MPC's built-in Envelope widget, which is untested on hardware. The knobs on the page edit the same parameters. If it misbehaves, build without the widget (`NO_ENVELOPE_WIDGET=1 ./build.sh`, see [BUILDING.md](BUILDING.md)) and please report what happened |
+| The drawn curve bends the opposite way to what you hear | Report it. The curve direction is a single sign in `src/shaped_env.h` and is easy to flip |
 | A control looks different from the screenshots | The screenshots are mock-ups. The MPC uses its own font and draws a focus outline |
 
 ## 8. Reporting problems

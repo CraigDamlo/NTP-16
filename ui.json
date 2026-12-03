@@ -1,7 +1,7 @@
 {
   "kit": {
     "theme": "amber",
-    "accent": "ffd9794a"
+    "accent": "ffe8404c"
   },
   "qlinkGroups": "columns",
   "pages": [
@@ -86,10 +86,7 @@
           "param": "FM Depth",
           "widget": "knob"
         },
-        {
-          "param": "Attack",
-          "widget": "fader"
-        },
+        "empty",
         "empty",
         {
           "param": "Sync Rate",
@@ -99,34 +96,71 @@
           "param": "FM Ratio",
           "widget": "knob"
         },
-        {
-          "param": "Decay",
-          "widget": "fader"
-        },
+        "empty",
         "empty",
         {
           "param": "Sync Skew",
           "widget": "knob"
         },
         "empty",
+        "empty",
+        "empty",
+        "empty",
+        "empty",
+        "empty",
+        "empty"
+      ]
+    },
+    {
+      "name": "ENVELOPE",
+      "background": "page_env.png",
+      "controls": [
         {
-          "param": "Sustain",
-          "widget": "fader"
+          "param": "Attack",
+          "widget": "knob"
+        },
+        {
+          "param": "Atk Curve",
+          "widget": "knob",
+          "polarity": "bipolar"
         },
         "empty",
+        "empty",
+        {
+          "param": "Decay",
+          "widget": "knob"
+        },
+        {
+          "param": "Dec Curve",
+          "widget": "knob",
+          "polarity": "bipolar"
+        },
+        "empty",
+        "empty",
+        {
+          "param": "Sustain",
+          "widget": "knob"
+        },
+        {
+          "param": "Rel Curve",
+          "widget": "knob",
+          "polarity": "bipolar"
+        },
         "empty",
         "empty",
         {
           "param": "Release",
-          "widget": "fader"
+          "widget": "knob"
         },
+        "empty",
+        "empty",
         "empty"
       ]
     }
   ],
   "style": {
     "background": "ff161a1b",
-    "accent": "ffd9794a",
+    "accent": "ffe8404c",
     "text": "ffece3c6",
     "muted": "ff8c9c99"
   }

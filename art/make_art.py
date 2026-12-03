@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""NTP-16 panel art: a Soviet-style control-room mimic diagram (мнемосхема) of a nuclear thermal rocket.
+"""NTP-16 panel art: a control-room mimic diagram of a nuclear thermal rocket.
 
 Each Q-Link COLUMN is one stage of the engine: tank -> turbopump -> reactor -> nozzle. The look is clean on purpose:
 solid instrument windows, riveted column plates, coloured pipes with valves, and a few instrument graphics.
@@ -35,13 +35,15 @@ PALETTES = {
     "balashova-night": ("Balashova Night: Mint on Deep Teal", "172624", "203431", "dedec6", "86ab9f", "d9503f", "8dc0ae", "d9503f", "e6b450"),
     # Light palette: extra fields are the instrument-window colour and the ink (text) colour.
     # From Balashova's 1976 artificial-leather colorway card: slate and grey, jade, powder blue, pale yellow, terracotta on cream.
+    # The default: slate base from the colorway card, with the Soap Box Rocket logo's own red, cyan and yellow.
+    "logo-red":        ("Logo Red: Slate, Red & Cyan", "161a1b", "1f2627", "ece3c6", "8c9c99", "e8404c", "3cc4dc", "e8404c", "ffe03a"),
     "swatch-night":    ("Swatch Card Night: Slate & Terracotta", "161a1b", "1f2627", "ece3c6", "8c9c99", "d9794a", "86a9b3", "d9794a", "ecca6a"),
     "swatch-paper":    ("Swatch Card Paper: Slate & Cream",      "9aa5a4", "b4bcba", "ece3c6", "5c6663", "b4532b", "5f8f9c", "b4532b", "d9a03c", "eee6cb", "34302a"),
     "balashova-paper": ("Balashova Paper: Mint & Cream",      "86b9a8", "9ccab6", "dedec6", "55664d", "b8322d", "3f7f86", "b8322d", "d9822b", "e4e4cf", "2d3222"),
 }
 # Optional per-column stage colours (jade, powder blue, pale yellow, terracotta: the colorway card's swatches).
-PALETTE_COLS = {"swatch-night": ["6cc2a2", "8fb8c4", "eacd78", "d9794a"], "swatch-paper": ["4f9c82", "6f9aa8", "d6b04a", "b4532b"]}
-DEFAULT_PALETTE = "swatch-night"
+PALETTE_COLS = {"logo-red": ["3cc4dc", "ffb454", "ffe03a", "e8404c"], "swatch-night": ["6cc2a2", "8fb8c4", "eacd78", "d9794a"], "swatch-paper": ["4f9c82", "6f9aa8", "d6b04a", "b4532b"]}
+DEFAULT_PALETTE = "logo-red"
 CURRENT = None   # set by set_palette()
 
 def hexc(s): return tuple(int(s[i:i + 2], 16) for i in (0, 2, 4))
@@ -152,7 +154,7 @@ def bottom_rail(img):
     img.paste(stripes(W, 12), (0, 616)); ImageDraw.Draw(img).line([(0, 615), (W, 615)], fill=DARK)
 
 def fuel_elements(img, ci, ri):
-    """16 fuel elements (ТВЭЛ) = the 16 oscillator slots."""
+    """16 fuel elements = the 16 oscillator slots."""
     d = ImageDraw.Draw(img); x, y = COLX[ci], ROWY[ri]
     glow = new_layer(); gd = ImageDraw.Draw(glow)
     for r in range(2):
@@ -164,8 +166,8 @@ def fuel_elements(img, ci, ri):
             cx, cy = x + 23 + c * 33, y + 28 + r * 31
             d.ellipse([cx - 11, cy - 11, cx + 11, cy + 11], fill=GLOW, outline=mix(GLOW, (0, 0, 0), 0.6), width=2)
             d.ellipse([cx - 6, cy - 6, cx - 1, cy - 1], fill=mix(GLOW, (255, 255, 255), 0.6))
-    d.text((x + 8, y + 92), "16 × ТВЭЛ", font=MONO(12), fill=WTXT, anchor="lm")
-    d.text((x + CW - 8, y + 92), "FUEL ELEMENTS = SLOTS", font=MONO(10), fill=WMUTED, anchor="rm")
+    d.text((x + 8, y + 92), "16 × FUEL ELEMENTS", font=MONO(12), fill=WTXT, anchor="lm")
+    d.text((x + CW - 8, y + 92), "= 16 OSCILLATOR SLOTS", font=MONO(10), fill=WMUTED, anchor="rm")
 
 def control_drums(img, ci, ri):
     d = ImageDraw.Draw(img); x, y = COLX[ci], ROWY[ri]; cx, cy = x + 56, y + 53
@@ -175,8 +177,8 @@ def control_drums(img, ci, ri):
         a = math.radians(k * 45); px, py = cx + 30 * math.cos(a), cy + 30 * math.sin(a)
         d.ellipse([px - 9, py - 9, px + 9, py + 9], fill=(CREAM if not LIGHT else (0xf4, 0xf2, 0xe6)), outline=DARK)
         d.pieslice([px - 9, py - 9, px + 9, py + 9], a * 180 / math.pi + 90, a * 180 / math.pi + 270, fill=DARK if LIGHT else mix(BG, PLATE, 0.5))
-    d.text((x + 116, y + 36), "БАРАБАНЫ", font=BOLD(18), fill=WTXT, anchor="lm")
-    d.text((x + 116, y + 60), "CONTROL DRUMS", font=MONO(11), fill=WMUTED, anchor="lm")
+    d.text((x + 116, y + 38), "CONTROL DRUMS", font=BOLD(16), fill=WTXT, anchor="lm")
+    d.text((x + 116, y + 62), "PHASE SYNC", font=MONO(11), fill=WMUTED, anchor="lm")
     d.text((x + 116, y + 78), "SYNC = DRUM TURN", font=MONO(10), fill=WMUTED, anchor="lm")
 
 def gauge(img, ci, ri, label_ru, label_en, frac):
@@ -203,45 +205,146 @@ def nameplate(img, ci):
     d.rounded_rectangle([x0, y0, x1, y1], radius=8, fill=NPF, outline=mix(NPF, CREAM, 0.42), width=3)
     for rx, ry in [(x0 + 12, y0 + 12), (x1 - 12, y0 + 12), (x0 + 12, y1 - 12), (x1 - 12, y1 - 12)]: rivet(d, rx, ry, 5)
     cx = (x0 + x1) // 2
-    d.text((cx, y0 + 40), "ВНИМАНИЕ", font=BOLD(26), fill=ACCL, anchor="mm")
+    d.text((cx, y0 + 40), "CAUTION", font=BOLD(26), fill=ACCL, anchor="mm")
     img.paste(stripes(x1 - x0 - 40, 14), (x0 + 20, y0 + 64))
     stencil(img, (cx, 250), "NTP", BOLD(92), anchor="mm", cut=NPF); stencil(img, (cx, 345), "16", BOLD(92), anchor="mm", cut=NPF)
-    d.text((cx, 410), "ЯРД-16", font=BOLD(26), fill=ACCL, anchor="mm")
+    d.text((cx, 410), "OSCILLATOR", font=BOLD(24), fill=ACCL, anchor="mm")
     d.line([(x0 + 24, 440), (x1 - 24, 440)], fill=HMUTED, width=1)
     for i, t in enumerate(["NUCLEAR THERMAL", "PROPULSION OSCILLATOR", "16 SLOTS · PHASE SYNC"]):
         d.text((cx, 462 + i * 18), t, font=MONO(11), fill=CREAM, anchor="mm")
     d.text((cx, 540), "SOAP BOX ROCKET", font=BOLD(15), fill=CREAM, anchor="mm")
-    d.text((cx, 560), "ТУ 16-86 · № 0016", font=MONO(10), fill=HMUTED, anchor="mm")
+    d.text((cx, 560), "MODEL NTP-16 · SERIAL 0016", font=MONO(10), fill=HMUTED, anchor="mm")
+
+def wave_legend(img, ci, ri):
+    """Four tiny wave glyphs (sine, triangle, saw, pulse) in the name row of the Wave cell: the stops of the Wave knob."""
+    d = ImageDraw.Draw(img); x, y = COLX[ci], ROWY[ri]; gw, gh, gap = 19, 13, 6
+    x0 = x + CW - 6 - (4 * gw + 3 * gap); y0 = y + 12
+    def poly(pts, i): d.line([(x0 + i * (gw + gap) + px, y0 + py) for px, py in pts], fill=WMUTED, width=2, joint="curve")
+    poly([(t * gw / 24, gh / 2 - math.sin(2 * math.pi * t / 24) * gh / 2) for t in range(25)], 0)        # sine
+    poly([(0, gh), (gw / 2, 0), (gw, gh)], 1)                                                              # triangle
+    poly([(0, gh), (gw, 0), (gw, gh)], 2)                                                                  # saw
+    poly([(0, gh), (0, 0), (gw / 2, 0), (gw / 2, gh), (gw, gh)], 3)                                        # pulse
 
 def page_flow(out):
     img = base()
     for i in range(4): plate(img, i)
     for ci in range(4):
         for ri in range(4): window(img, ci, ri)
-    fuel_elements(img, 2, 3)
+    fuel_elements(img, 2, 3); wave_legend(img, 0, 2)
     pipe(img, 0, COLD); pipe(img, 1, COLD); pipe(img, 2, HOT)
     for gi in range(3): sense_line(img, gi, 174); sense_line(img, gi, 475)
-    header(img, [("БАК", "SOURCE · PITCH / WAVE"), ("ТУРБОНАСОС", "STACK"), ("РЕАКТОР", "DETUNE · DRIFT"), ("СОПЛО", "THRUST · OUTPUT")])
+    header(img, [("TANK", "SOURCE · PITCH / WAVE"), ("TURBOPUMP", "STACK"), ("REACTOR", "DETUNE · DRIFT"), ("NOZZLE", "THRUST · OUTPUT")])
     bottom_rail(img); img.convert("RGB").save(os.path.join(out, "page_flow.png"))
 
+# ---- brand logo (optional; see brand/README.md) --------------------------------------------------------
+def load_logo():
+    """The rocket + name, white background removed. Returns None if the file or numpy is missing."""
+    path = os.path.join(HERE, "..", "brand", "soap-box-rocket-logo-name.png")
+    try:
+        import numpy as np
+        a = np.array(Image.open(path).convert("RGBA")).astype(float)
+    except Exception:
+        return None
+    mn, mx = a[..., :3].min(-1), a[..., :3].max(-1)
+    neutral = (mx - mn) < 24                                         # white paper and anti-aliased black ink
+    a[..., 3] = np.where(neutral, np.clip((235 - mn) / (235 - 70), 0, 1) * 255, 255)
+    a[..., :3] = np.where(neutral[..., None], 0, a[..., :3])        # neutral pixels become pure black ink
+    logo = Image.fromarray(a.astype("uint8"), "RGBA"); return logo.crop(logo.getbbox())
+
+def span_header(img, x0, x1, num, ru, en, tick):
+    d = ImageDraw.Draw(img); d.rectangle([x0, 0, x1, 32], fill=HEADER)
+    d.rectangle([x0 + 6, 11, x0 + 11, 23], fill=tick); d.text((x0 + 18, 17), num, font=MONO(12), fill=tick, anchor="lm")
+    d.text((x0 + 44, 17), ru, font=BOLD(14), fill=CREAM, anchor="lm"); d.text((x1 - 10, 17), en, font=MONO(10), fill=HMUTED, anchor="rm")
+
+def wide_plate(img):
+    """One plate across columns 3 and 4."""
+    d = ImageDraw.Draw(img); d.rounded_rectangle([653, PY0, 1270, PY1], radius=12, fill=PLATE, outline=EDGE, width=2)
+    for (rx, ry) in [(660, PY0 + 7), (1263, PY0 + 7), (660, PY1 - 7), (1263, PY1 - 7)]: rivet(d, rx, ry)
+
+def logo_nameplate(img, logo):
+    d = ImageDraw.Draw(img); x0, y0, x1, y1 = 675, 62, 1250, 588
+    d.rounded_rectangle([x0, y0, x1, y1], radius=8, fill=NPF, outline=mix(NPF, CREAM, 0.42), width=3)
+    for rx, ry in [(x0 + 14, y0 + 14), (x1 - 14, y0 + 14), (x0 + 14, y1 - 14), (x1 - 14, y1 - 14)]: rivet(d, rx, ry, 5)
+    cx = (x0 + x1) // 2
+    d.text((cx, y0 + 40), "CAUTION", font=BOLD(26), fill=ACCL, anchor="mm"); img.paste(stripes(x1 - x0 - 80, 12), (x0 + 40, y0 + 62))
+    bx, by, bs = x0 + 34, y0 + 100, 280                              # cream enamel badge for the logo
+    d.rounded_rectangle([bx, by, bx + bs, by + bs], radius=14, fill=(0xec, 0xe3, 0xc6), outline=mix(NPF, CREAM, 0.55), width=4)
+    for rx, ry in [(bx + 14, by + 14), (bx + bs - 14, by + 14), (bx + 14, by + bs - 14), (bx + bs - 14, by + bs - 14)]: rivet(d, rx, ry, 4)
+    if logo is not None:
+        l = logo.copy(); l.thumbnail((bs - 44, bs - 44), Image.LANCZOS); img.alpha_composite(l, (bx + (bs - l.width) // 2, by + (bs - l.height) // 2))
+    else:
+        d.text((bx + bs // 2, by + bs // 2), "SOAP BOX\nROCKET", font=BOLD(30), fill=(0x23, 0x27, 0x28), anchor="mm", align="center")
+    rx0 = bx + bs + 24; rcx = rx0 + (x1 - 34 - rx0) // 2
+    stencil(img, (rcx, y0 + 190), "NTP", BOLD(78), anchor="mm", cut=NPF); stencil(img, (rcx, y0 + 285), "16", BOLD(78), anchor="mm", cut=NPF)
+    d.text((rcx, y0 + 350), "OSCILLATOR", font=BOLD(20), fill=ACCL, anchor="mm")
+    d.line([(x0 + 40, y0 + 404), (x1 - 40, y0 + 404)], fill=HMUTED, width=1)
+    for i, tx in enumerate(["NUCLEAR THERMAL PROPULSION OSCILLATOR", "16 SLOTS · PHASE SYNC · FM · SHAPED ENVELOPE"]):
+        d.text((cx, y0 + 432 + i * 24), tx, font=MONO(13), fill=CREAM, anchor="mm")
+    d.text((cx, y1 - 44), "SOAP BOX ROCKET™ AND LOGO © 2026 SOAP BOX ROCKET", font=MONO(10), fill=HMUTED, anchor="mm")
+    d.text((cx, y1 - 26), "MODEL NTP-16 · SERIAL 0016", font=MONO(10), fill=HMUTED, anchor="mm")
+
 def page_ctrl(out):
-    img = base()
-    for i in range(4): plate(img, i)
-    for ci, ris in ((0, range(4)), (1, range(4)), (2, range(4))):
-        for ri in ris: window(img, ci, ri)
-    control_drums(img, 0, 3); gauge(img, 1, 2, "ДАВЛЕНИЕ", "PRESSURE", 0.55); bargraph(img, 1, 3, "ТЕМП.", "TEMP", 13)
-    nameplate(img, 3)
-    pipe(img, 0, HOT); pipe(img, 1, HOT); pipe(img, 2, HOT, valve=False)
-    for gi in range(3): sense_line(img, gi, 174); sense_line(img, gi, 475)
-    header(img, [("БАРАБАНЫ", "PHASE SYNC"), ("КОНТУР", "FM LOOP"), ("ПУСК", "START ENVELOPE"), ("ЯРД-16", "NTP-16")])
+    img = base(); plate(img, 0); plate(img, 1); wide_plate(img)
+    for ci in (0, 1):
+        for ri in range(4): window(img, ci, ri)
+    control_drums(img, 0, 3); gauge(img, 1, 2, "PRESSURE", "COOLANT LOOP", 0.55); bargraph(img, 1, 3, "TEMP", "COOLANT LOOP", 13)
+    logo_nameplate(img, load_logo())
+    pipe(img, 0, HOT); pipe(img, 1, HOT)
+    for gi in range(2): sense_line(img, gi, 174); sense_line(img, gi, 475)
+    header(img, [("CONTROL DRUMS", "PHASE SYNC"), ("COOLANT LOOP", "FM"), ("", ""), ("", "")])
+    span_header(img, 653, 1270, "03", "NTP-16", "SOAP BOX ROCKET", COLS[2] if COLS else ACCL)
     bottom_rail(img); img.convert("RGB").save(os.path.join(out, "page_ctrl.png"))
 
+# The Envelope widget (drawn by the MPC) sits inside this rectangle; keep in step with tools/add_envelope.py.
+ENV_BOX = (689, 53, 566, 524)
+
+def curve_legend(img, ci, ri):
+    """Static legend in the free cell: what the curve knobs do."""
+    d = ImageDraw.Draw(img); x, y = COLX[ci], ROWY[ri]
+    def shp(p, c):
+        k = 9.0 * abs(c)
+        if k < 1e-3: return p
+        return (1 - math.exp(-k * p)) / (1 - math.exp(-k)) if c > 0 else (math.exp(-k * (1 - p)) - math.exp(-k)) / (1 - math.exp(-k))
+    for i, (c, lab) in enumerate(((-1.0, "-100%"), (0.0, "0% LINEAR"), (1.0, "+100% EXP"))):
+        bx, by, bw, bh = x + 14 + i * 90, y + 16, 66, 50
+        d.line([(bx, by + bh), (bx + bw, by + bh)], fill=WMUTED, width=1); d.line([(bx, by), (bx, by + bh)], fill=WMUTED, width=1)
+        d.line([(bx + t, by + bh - bh * shp(t / bw, c)) for t in range(bw + 1)], fill=ACCENT, width=3)
+        d.text((bx + bw / 2, by + bh + 16), lab, font=MONO(9), fill=WTXT, anchor="mm")
+    d.text((x + CW / 2, y + 96), "CURVE SHAPE PER STAGE", font=MONO(9), fill=WMUTED, anchor="mm")
+
+def page_env(out):
+    img = base(); plate(img, 0); plate(img, 1); wide_plate(img)
+    for ri in range(4): window(img, 0, ri)
+    for ri in range(4): window(img, 1, ri)
+    curve_legend(img, 1, 3)
+    d = ImageDraw.Draw(img)                                           # the graph window; the MPC draws the live curve over it
+    d.rounded_rectangle([663, 45, 1263, 605], radius=6, fill=DARKP, outline=WEDGE, width=1)
+    lay = Image.new("RGBA", (120, 22), (0, 0, 0, 0)); ImageDraw.Draw(lay).text((60, 11), "LEVEL", font=MONO(11), fill=WMUTED, anchor="mm")
+    img.alpha_composite(lay.rotate(90, expand=True), (664, 249))
+    d.text((1250, 592), "TIME →", font=MONO(11), fill=WMUTED, anchor="rm")
+    pipe(img, 0, HOT); pipe(img, 1, HOT)
+    for gi in range(2): sense_line(img, gi, 174); sense_line(img, gi, 475)
+    header(img, [("ENVELOPE", "TIMES · SUSTAIN"), ("CURVES", "SHAPE PER STAGE"), ("", ""), ("", "")])
+    span_header(img, 653, 1270, "03", "ENVELOPE GRAPH", "DRAG THE HANDLES · DRAG THE DIAMONDS TO BEND A CURVE", COLS[2] if COLS else ACCL)
+    bottom_rail(img); img.convert("RGB").save(os.path.join(out, "page_env.png"))
+
 def render(key, out):
-    set_palette(key); os.makedirs(out, exist_ok=True); page_flow(out); page_ctrl(out)
+    set_palette(key); os.makedirs(out, exist_ok=True); page_flow(out); page_ctrl(out); page_env(out)
+
+def envelope_style(key):
+    """Colours for the MPC's Envelope widget (tools/add_envelope.py), ARGB hex."""
+    set_palette(key); h = lambda c, a="ff": a + "%02x%02x%02x" % tuple(c)
+    if LIGHT:
+        bg, scale, hi, line = DARKP, mix(DARKP, INK, 0.18), INK, INK
+    else:
+        bg, scale, hi, line = DARKP, mix(PLATE, CREAM, 0.14), CREAM, CREAM
+    return {"background": h(bg), "scale": h(scale), "line": h(ACCENT), "fill": h(ACCENT, "50"), "highlight": h(hi),
+            "handleLine": h(line), "handleFill": h(bg), "handleText": h(line), "pressedFill": h(ACCENT)}
 
 def write_ui(key, path):
     u = json.load(open(path)); st = ui_style(key); u["kit"], u["style"] = st["kit"], st["style"]
     open(path, "w").write(json.dumps(u, indent=2) + "\n")
+    open(os.path.join(os.path.dirname(path), "art", "envelope_style.json"), "w").write(json.dumps(envelope_style(key), indent=2) + "\n")
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -251,5 +354,5 @@ if __name__ == "__main__":
     if a.list:
         for k, v in PALETTES.items(): print("%-11s %s" % (k, v[0]))
     else:
-        render(a.palette, a.out); print("wrote page_flow.png, page_ctrl.png (palette: %s)" % a.palette)
+        render(a.palette, a.out); print("wrote page_flow.png, page_ctrl.png, page_env.png (palette: %s)" % a.palette)
         if a.write_ui: write_ui(a.palette, os.path.join(HERE, "..", "ui.json")); print("updated ui.json")

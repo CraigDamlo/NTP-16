@@ -2,31 +2,39 @@
 
 **A 16-slot DCO-style oscillator-stack synthesizer for Akai MPC standalone hardware**, by Soap Box Rocket.
 
-Stack up to 16 band-limited saw/pulse oscillators per note, fan them out as unison, octave or fifth stacks, detune and
+Stack up to 16 band-limited oscillators per note, each morphing through sine, triangle, saw and pulse, fan them out as unison, octave or fifth stacks, detune and
 drift them, snap their phases together with sync, add FM and shape it all with a per-note envelope. The touch screen is a
-Soviet-style control-room *mimic panel* of a nuclear thermal rocket (NTP): **tank → turbopump → reactor → nozzle**.
+control-room *mimic panel* of a nuclear thermal rocket (NTP): **tank → turbopump → reactor → nozzle**.
 Every column of knobs is one stage of the engine.
 
-| FLOW page: the sound path | CONTROL page: sync, FM, envelope |
+| FLOW: the sound path | CONTROL: phase sync and FM |
 |:--:|:--:|
 | ![FLOW page](docs/images/screen-flow.png) | ![CONTROL page](docs/images/screen-control.png) |
 
+| ENVELOPE: times, sustain and a curve for each stage |
+|:--:|
+| ![ENVELOPE page](docs/images/screen-envelope.png) |
+
 > **Note on the screenshots:** they are mock-ups rendered from the plugin's real skin files (layout, knob art, panel art,
 > factory-default values), not photos of an MPC. The MPC draws text in its own font and adds a focus outline around the
-> Q-Link column you touch. See [Status](#status-and-known-limitations).
+> Q-Link column you touch. On the ENVELOPE page the graph is a stand-in: the real one is drawn by the MPC. See [Status](#status-and-known-limitations).
 
 ## Features
 
-- **16 oscillator slots per note**, each a saw and a pulse sharing one phase (PolyBLEP band-limited), with a saw to pulse
-  blend and pulse-width control.
+- **16 oscillator slots per note** with four wave shapes on one **Wave** knob: Sine, Triangle, Saw and Pulse. The knob has
+  sticky stops at each pure shape and crossfades smoothly in between, and its readout names the shape. Pulse width has its own
+  control. All shapes are band-limited and level-matched.
 - **Stack layouts:** Unison, Octaves (up to 6 octaves) or Fifths (octaves plus fifths).
 - **Detune:** even ladder or random fixed spread, plus slow analog-style **drift**.
 - **Phase sync:** Free, reset on each Note, or **Loop** (repeated resets for flanger-like sweeps), with a skew control that
   goes from punchy (all slots aligned) to evolving (phases fanned out).
 - **FM:** a per-note sine modulator at a ratio of the note frequency scales every slot's frequency.
-- **Per-note ADSR**, velocity sensitivity, pitch bend (range selectable), sustain pedal.
+- **Per-note ADSR with a curve for each stage**: attack, decay and release times mean exactly what the graph shows, and each
+  stage can be bent from slow-then-fast, through a straight line, to analog-style fast-then-slow. Drag the handles on the
+  ENVELOPE page's graph, or turn the Q-Link knobs: both control the same parameters.
+- Velocity sensitivity, pitch bend (range selectable), sustain pedal.
 - **Up to 8 notes** at once (oldest note stolen), stereo **Width** across the slots, **Drive** (tanh saturation).
-- **7 factory programs**, 24 parameters on two touch-screen pages mapped to the Q-Link knobs.
+- **9 factory programs**, 27 parameters on three touch-screen pages mapped to the Q-Link knobs.
 - Runs on **32-bit and 64-bit MPCs** (MPC X, X SE, Live, Live II, One, One+, Key 61/37, Force, Live III, XL). Instrument
   only, so it does not load on the MPC Sample.
 
@@ -57,24 +65,27 @@ Full walkthrough, sound-design recipes and troubleshooting: **[User guide](docs/
 | 4 | Kiwi Strings | 12 saw slots, wide spread, slow attack, free-running phases |
 | 5 | NERVA Brass | 6-slot octave stack, pulse blend, drive, skewed note-sync |
 | 6 | Pewee Lead | Mono 4-slot pulse lead with a touch of FM |
-| 7 | Flux Flanger | Looping phase sync at 0.5 Hz for a sweeping, flanger-like motion |
+| 7 | Glass Choir | 16 pure-sine slots in an octave stack: an organ-like choir of tones, slow attack |
+| 8 | Hollow Bass | Mono triangle bass an octave down: soft, hollow and round |
+| 9 | Flux Flanger | Looping phase sync at 0.5 Hz for a sweeping, flanger-like motion |
 
 ## Colour palettes
 
-Nine ready-made palettes (default: Swatch Card Night: Slate & Terracotta), including four inspired by Galina Balashova's Soviet space-station
-illustrations and colorway cards. Switching is one command; see [docs/BUILDING.md](docs/BUILDING.md).
-
-![Palette options](docs/images/palette-options.png)
+Ten ready-made palettes. The default, **Logo Red**, takes its red, cyan and yellow from the Soap Box Rocket logo on a slate base.
+Others include slate-and-terracotta, olive, green-and-amber, steel-blue, and four inspired by the colours in Galina Balashova's
+space-station interior illustrations and colorway cards. Switching is one command (`python3 art/make_art.py --palette NAME --write-ui`);
+see [docs/BUILDING.md](docs/BUILDING.md).
 
 ## Documentation
 
 | Document | What's in it |
 |---|---|
-| [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | Installing, the two screens, playing, sound-design recipes, troubleshooting |
+| [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | Installing, the three screens, playing, sound-design recipes, troubleshooting |
 | [docs/PARAMETERS.md](docs/PARAMETERS.md) | Every parameter: range, default, where it lives, what it does |
 | [docs/DESIGN.md](docs/DESIGN.md) | How the engine works, CPU measurements, test results |
 | [docs/BUILDING.md](docs/BUILDING.md) | Building from source, tests, regenerating art and screenshots, network install |
 | [CHANGELOG.md](CHANGELOG.md) | Version history |
+| [NOTICE.md](NOTICE.md), [brand/README.md](brand/README.md) | Licenses, the logo carve-out, third-party notices |
 
 ## Build from source
 
@@ -83,7 +94,7 @@ Needs `git`, `python3` and an internet connection for the first run (the build f
 
 ```bash
 ./build.sh          # build for 32-bit and 64-bit MPCs, run the host-simulator checks, package dist/*.zip
-./build.sh test     # native DSP test harness: renders audio scenarios, reports DC, peak and CPU (needs g++)
+./build.sh test     # envelope timing/shape checks + native audio harness: DC, peak and CPU (needs g++)
 ```
 
 Details in [docs/BUILDING.md](docs/BUILDING.md).
@@ -91,14 +102,18 @@ Details in [docs/BUILDING.md](docs/BUILDING.md).
 ## Repository layout
 
 ```
-src/NTP16.cpp          the whole plugin: engine, parameters, factory programs
-ui.json                touch-screen layout (two pages, column Q-Link groups)
+src/NTP16.cpp          the plugin: engine, parameters, factory programs
+src/shaped_env.h       the ADSR envelope with per-stage curves
+ui.json                touch-screen layout (three pages, column Q-Link groups)
 plugin.json            plugin metadata for the MPC
 assets/                panel artwork (generated PNGs, committed so a build needs no Pillow)
 art/make_art.py        generator for the panel artwork and colour palettes
+brand/                 Soap Box Rocket logo files (NOT MIT: see brand/README.md)
 tools/render_screens.py  renders the mock-up screenshots from the built skin
 tools/patch_skin.py    post-build fix-up for light palettes (switch caption colour)
-tests/dsp_test.cpp     native offline test harness
+tools/add_envelope.py  post-build step that adds the MPC's Envelope widget to the ENVELOPE page
+tests/env_test.cpp     numerical checks for the envelope (stage timing, curves, retrigger)
+tests/dsp_test.cpp     native offline audio test harness
 build.sh               build / test / package helper
 docs/                  documentation and screenshots
 ```
@@ -111,21 +126,27 @@ docs/                  documentation and screenshots
 - **CPU:** total oscillators = Voices × Notes. The worst case (16 × 8 = 128) measured about 106 µs per 2.9 ms block on a
   desktop CPU; MPC ARM cores are considerably slower, so on 32-bit models keep Voices × Notes modest (roughly 32 to 48 as a
   starting point) and watch the MPC's CPU meter. See [docs/DESIGN.md](docs/DESIGN.md).
+- **The ENVELOPE page's graph is untested.** It uses the MPC's built-in Envelope widget, which the SDK calls "advanced; test on
+  hardware", and it is added to the skin by a post-build script. Everything is validated by the SDK's checks, but only an MPC can
+  show whether the graph draws, the handles drag, and the curve direction matches what you hear. If it misbehaves, build without
+  the widget: `NO_ENVELOPE_WIDGET=1 ./build.sh` keeps the ENVELOPE page's knobs and leaves the graph area blank.
 - **Loop sync** hard-resets phases (that is its character) and can click on bright settings.
 - **FM** is a simple proportional frequency modulation, not a model of any specific hardware's linear FM.
-- **Aliasing** is low but not zero: a C8 saw measured about 25 dB between harmonic and non-harmonic energy.
+- **Aliasing** is lowest for the smoother shapes. At C8, the worst case, non-harmonic energy measured about 25 dB below the
+  harmonics for saw, 50 dB for triangle and 80 dB for sine.
+- **The Wave readout width is unverified on the MPC.** Between stops it reads like "Saw>Pls 40"; it fits the label in my
+  measurements, but the MPC's font may differ.
 - Not implemented: mod wheel, aftertouch, glide / portamento, an effects section.
 
 ## Credits and legal
 
-- Released under the [MIT License](LICENSE). Copyright © 2026 Soap Box Rocket.
-- Built with Akai Professional / inMusic's [MPC Plugin SDK](https://github.com/inmusic-software/mpc-plugin-builder-sdk)
+- **Code and docs:** [MIT License](LICENSE), © 2026 Soap Box Rocket.
+- **Name and logo:** "Soap Box Rocket" and the rocket logo are trademarks of, and the logo artwork is © 2026, Soap Box Rocket, **all rights
+  reserved**. They are *not* covered by the MIT license; see [brand/README.md](brand/README.md). If you fork this project, replace them.
+- **Built with** Akai Professional / inMusic's [MPC Plugin SDK](https://github.com/inmusic-software/mpc-plugin-builder-sdk)
   (MIT, © inMusic Brands, Inc.), including its UI-kit knob, fader and switch artwork.
-- **Inspiration:** the idea of a many-voice digitally controlled oscillator stack, as found in hardware such as
-  Supercritical Synthesizers' Demon Core Oscillator. NTP-16 was written from public descriptions of that general kind of
-  behaviour; it uses no firmware, schematics or other third-party code, and it is **not affiliated with or endorsed by**
-  Supercritical Synthesizers.
-- Not affiliated with or endorsed by Akai Professional or inMusic. "Akai", "MPC" and other product names are trademarks of
-  their respective owners and are used only to describe compatibility.
-- The Soviet-industrial look is an affectionate aesthetic nod to retro control-room mimic panels. "NTP" means nuclear thermal
-  propulsion; there is nothing nuclear in the plugin except the styling.
+- **Not affiliated** with Akai Professional, inMusic or Supercritical Synthesizers. NTP-16 was inspired by the general idea of a
+  many-voice DCO oscillator stack; it uses no firmware, schematics or other third-party code.
+- Full list of licenses and notices: [NOTICE.md](NOTICE.md).
+- The look is a nod to retro control-room mimic panels. "NTP" means nuclear thermal propulsion; there is nothing nuclear in the
+  plugin except the styling.

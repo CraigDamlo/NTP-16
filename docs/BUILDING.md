@@ -7,8 +7,8 @@
   [MPC Plugin SDK](https://github.com/inmusic-software/mpc-plugin-builder-sdk) into `.sdk/`, and the SDK's build tool sets up its
   cross-compiler. If that step fails, see the SDK's own `docs/building.md`.
 - For `./build.sh test`: a C++17 compiler (`g++`)
-- For `./build.sh art` and `./build.sh screens`: [Pillow](https://python-pillow.org/) (`pip install pillow`) and the DejaVu and
-  Liberation fonts (on Debian/Ubuntu: `fonts-dejavu-core fonts-liberation`)
+- For `./build.sh art` and `./build.sh screens`: [Pillow](https://python-pillow.org/) and [numpy](https://numpy.org/) (`pip install pillow numpy`)
+  and the DejaVu and Liberation fonts (on Debian/Ubuntu: `fonts-dejavu-core fonts-liberation`)
 
 ## Build, test, package
 
@@ -33,7 +33,30 @@ MPC, which has no crash protection for plugins.
 `build.sh` pins the SDK commit it was developed against (`SDK_REF`). To try a newer SDK, change `SDK_REF` and re-run;
 re-run the tests before trusting the result.
 
-## DSP test harness
+### Post-build steps
+
+After the SDK builds the plugin, `build.sh` runs three small steps on the generated touch-screen skin, then the SDK's validator:
+
+1. `tools/patch_skin.py`: for *light* palettes only, makes the switch captions light (see below).
+2. `tools/add_envelope.py`: adds the MPC's native **Envelope widget** to the ENVELOPE page, bound to Attack, Decay, Sustain,
+   Release and the three curve parameters. The SDK's `ui.json` cannot express this widget. It reads its colours from
+   `art/envelope_style.json`, which `make_art.py --write-ui` writes. **This widget is untested on hardware**; if it misbehaves,
+   build without it: `NO_ENVELOPE_WIDGET=1 ./build.sh`.
+3. `validate.py` (the SDK's checker) on the finished plugin folder.
+
+## Tests
+
+```bash
+./build.sh test
+```
+
+Runs three things. **`tests/env_test.cpp`** checks the envelope numerically (stage lengths, curves, retrigger, no clicks).
+**`tests/wave_test.cpp`** checks the wave shapes (the Wave knob's stops and crossfade, labels, level matching, DC, sine accuracy,
+phase alignment, and alias energy measured with an FFT).
+**`tests/dsp_test.cpp`** (which includes `src/NTP16.cpp` directly) renders six scenarios and prints peak, DC and CPU per block;
+WAV files land in `build/test-audio/` so you can listen to them.
+
+## DSP test harness (details)
 
 ```bash
 ./build.sh test
@@ -46,15 +69,18 @@ block. WAV files land in `build/test-audio/` so you can listen to them.
 
 - **Engine and parameters:** `src/NTP16.cpp`. **Append new parameters at the end** (the order is saved in projects) and add
   them to the factory programs by index.
-- **Layout:** `ui.json`. Each page is a 4 × 4 grid in reading order (row by row), grouped into Q-Link **columns**. Use the
+- **Layout:** `ui.json`. Each page is a 4 × 4 grid in reading order (row by row), grouped into Q-Link **columns**. The ENVELOPE
+  page's graph is not in `ui.json` (see post-build steps); its area, columns 3 and 4, is left empty there. Use the
   parameter's display name, as in the code. See the SDK's `docs/ui-guide.md`.
+- **Logo:** `make_art.py` draws the logo from `brand/soap-box-rocket-logo-name.png` onto the CONTROL page's nameplate. The logo is
+  not MIT licensed (see `brand/README.md`); forks should replace it. If the file is missing, a text placeholder is drawn.
 - **Artwork and colours:** `art/make_art.py` draws the panel art. It draws only in the free strips around the control cells so
   nothing covers a knob. The generated PNGs in `assets/` are committed, so ordinary builds do not need Pillow.
   - Switch colour palette (art **and** the knob accent colour in `ui.json`) with one command, then rebuild:
     `python3 art/make_art.py --palette cosmodrome --write-ui && ./build.sh && ./build.sh screens`
-  - Palettes: `swatch-night` (default), `olive`, `mimic`, `cosmodrome`, `uranium`, `hazard`, `balashova-night`, `balashova-paper`, `swatch-paper`. Add your own
+  - Palettes: `logo-red` (default), `swatch-night`, `olive`, `mimic`, `cosmodrome`, `uranium`, `hazard`, `balashova-night`, `balashova-paper`, `swatch-paper`. Add your own
     in the `PALETTES` table. See the comparison in `docs/images/palette-options.png`.
-  - `swatch-*` are drawn from the colours on a 1976 Soviet artificial-leather colorway card signed by Balashova, and add
+  - `swatch-*` are drawn from the colours on a 1976 artificial-leather colorway card signed by Balashova, and add
     swatch-coloured stage tabs (jade, powder blue, pale yellow, terracotta) on each column.
   - `balashova-paper` and `swatch-paper` are **light** palettes (cream instrument windows, ink text). The SDK colours a switch's captions with the
     same text colour as the values, so `./build.sh` runs `tools/patch_skin.py` after the build to make only the switch captions

@@ -6,12 +6,12 @@
 // drift and phase sync). Written from public descriptions of the behaviour only.
 //
 // Signal flow, per note (up to 8 notes):
-//   16 slots, each a band-limited (PolyBLEP) saw + pulse sharing one phase
+//   16 slots, each a band-limited oscillator that morphs Sine - Triangle - Saw - Pulse (one Wave knob, with detents)
 //     slot pitch = note + coarse + fine + layout offset (unison / octaves / fifths)
 //                  + spread (even or random static detune) + drift (slow random walk)
 //     FM: one sine modulator per note scales every slot's frequency
 //     sync: phases are reset on note-on (and optionally repeatedly) with a skew
-//   -> slots panned across the stereo field (Width) -> ADSR * velocity
+//   -> slots panned across the stereo field (Width) -> shaped ADSR * velocity
 //   -> sum of notes -> Drive (tanh) -> Volume -> out
 //
 // CPU: total oscillators = Voices x Notes. Default 8 x 4 = 32. Maximum is 16 x 8 = 128.
@@ -21,7 +21,8 @@
 #include "mpc_plugin.h"
 #include "dsp/math.h"
 #include "dsp/oscillator.h"
-#include "dsp/adsr.h"
+#include "shaped_env.h"
+#include "wave_shapes.h"
 #include "dsp/smoother.h"
 #include "dsp/voice.h"
 #include "dsp/noise.h"
@@ -40,6 +41,7 @@ public:
         kSyncMode, kSyncRate, kSyncSkew,
         kFmDepth, kFmRatio,
         kAttack, kDecay, kSustain, kRelease,
+        kAtkCurve, kDecCurve, kRelCurve,
         kNumParams
     };
 
@@ -70,7 +72,7 @@ public:
         addParam(intParam   ("notes",    "Notes",       1, 8, 4));
         addParam(intParam   ("coarse",   "Coarse",      -36, 36, 0, "st"));
         addParam(floatParam ("fine",     "Fine",        -100.0f, 100.0f, 0.0f, "ct", 0));
-        addParam(floatParam ("wave",     "Wave",        0.0f, 100.0f, 0.0f, "%", 0));
+        addParam(floatParam ("wave",     "Wave",        0.0f, 100.0f, 66.667f, "%", 1));   // Sine - Triangle - Saw - Pulse, with detents
         addParam(floatParam ("pwm",      "PWM",         5.0f, 95.0f, 50.0f, "%", 0));
         addParam(floatParam ("spread",   "Spread",      0.0f, 100.0f, 30.0f, "%", 0));
         addParam(choiceParam("sprmode",  "Spread Mode", {"Even", "Random"}, 0));
@@ -87,6 +89,10 @@ public:
         addParam(logParam   ("decay",    "Decay",       1.0f, 5000.0f, 300.0f, "ms", 0));
         addParam(floatParam ("sustain",  "Sustain",     0.0f, 100.0f, 80.0f, "%", 0));
         addParam(logParam   ("release",  "Release",     1.0f, 5000.0f, 250.0f, "ms", 0));
+        // Appended after the first 24: per-stage envelope curves. 0 = straight line, + = fast-then-slow (exponential), - = mirror.
+        addParam(floatParam ("atkcurve", "Atk Curve",   -100.0f, 100.0f, 30.0f, "%", 0));
+        addParam(floatParam ("deccurve", "Dec Curve",   -100.0f, 100.0f, 60.0f, "%", 0));
+        addParam(floatParam ("relcurve", "Rel Curve",   -100.0f, 100.0f, 60.0f, "%", 0));
 
         if (numParams() != kNumParams) mpc::log("NTP-16: parameter count mismatch (%d vs %d)", numParams(), (int)kNumParams);
 
@@ -102,22 +108,42 @@ public:
             addProgram(name, std::move(v));
         };
         program("Init Core", {});
-        program("Phoebus Bass", {{kVoices, 12}, {kNotes, 1}, {kCoarse, -12}, {kSpread, 35}, {kDrift, 10}, {kWave, 20},
+        program("Phoebus Bass", {{kVoices, 12}, {kNotes, 1}, {kCoarse, -12}, {kSpread, 35}, {kDrift, 10}, {kWave, 73.3f},
                                  {kSyncMode, 1}, {kSyncSkew, 0}, {kDrive, 30}, {kWidth, 30},
-                                 {kAttack, 2}, {kDecay, 300}, {kSustain, 60}, {kRelease, 80}});
+                                 {kAttack, 2}, {kDecay, 300}, {kSustain, 60}, {kRelease, 80},
+                                 {kAtkCurve, 60}, {kDecCurve, 80}, {kRelCurve, 80}});
         program("Rover Pad",    {{kVoices, 16}, {kNotes, 6}, {kLayout, 1}, {kOctaves, 2}, {kSpread, 60}, {kSpreadMode, 1},
-                                 {kDrift, 40}, {kWave, 30}, {kSyncMode, 0}, {kWidth, 85},
-                                 {kAttack, 900}, {kDecay, 1500}, {kSustain, 80}, {kRelease, 1400}});
-        program("Kiwi Strings", {{kVoices, 12}, {kNotes, 6}, {kSpread, 45}, {kDrift, 30}, {kWave, 0}, {kSyncMode, 0}, {kWidth, 90},
-                                 {kAttack, 400}, {kDecay, 800}, {kSustain, 85}, {kRelease, 600}});
-        program("NERVA Brass",  {{kVoices, 6}, {kNotes, 4}, {kLayout, 1}, {kOctaves, 3}, {kSpread, 15}, {kWave, 60}, {kPwm, 35},
+                                 {kDrift, 40}, {kWave, 76.7f}, {kSyncMode, 0}, {kWidth, 85},
+                                 {kAttack, 900}, {kDecay, 1500}, {kSustain, 80}, {kRelease, 1400},
+                                 {kAtkCurve, 20}, {kDecCurve, 50}, {kRelCurve, 40}});
+        program("Kiwi Strings", {{kVoices, 12}, {kNotes, 6}, {kSpread, 45}, {kDrift, 30}, {kWave, 66.7f}, {kSyncMode, 0}, {kWidth, 90},
+                                 {kAttack, 400}, {kDecay, 800}, {kSustain, 85}, {kRelease, 600},
+                                 {kAtkCurve, 20}, {kDecCurve, 50}, {kRelCurve, 40}});
+        program("NERVA Brass",  {{kVoices, 6}, {kNotes, 4}, {kLayout, 1}, {kOctaves, 3}, {kSpread, 15}, {kWave, 86.7f}, {kPwm, 35},
                                  {kDrive, 40}, {kSyncMode, 1}, {kSyncSkew, 30}, {kWidth, 40},
-                                 {kAttack, 80}, {kDecay, 400}, {kSustain, 70}, {kRelease, 200}});
-        program("Pewee Lead",   {{kVoices, 4}, {kNotes, 1}, {kSpread, 20}, {kWave, 70}, {kPwm, 40}, {kFmDepth, 20}, {kFmRatio, 2.0f},
+                                 {kAttack, 80}, {kDecay, 400}, {kSustain, 70}, {kRelease, 200},
+                                 {kAtkCurve, 50}, {kDecCurve, 60}, {kRelCurve, 60}});
+        program("Pewee Lead",   {{kVoices, 4}, {kNotes, 1}, {kSpread, 20}, {kWave, 90.0f}, {kPwm, 40}, {kFmDepth, 20}, {kFmRatio, 2.0f},
                                  {kDrive, 25}, {kSyncMode, 0},
-                                 {kAttack, 5}, {kDecay, 200}, {kSustain, 80}, {kRelease, 150}});
+                                 {kAttack, 5}, {kDecay, 200}, {kSustain, 80}, {kRelease, 150},
+                                 {kAtkCurve, 60}, {kDecCurve, 70}, {kRelCurve, 70}});
+        program("Glass Choir",   {{kVoices, 16}, {kNotes, 6}, {kLayout, 1}, {kOctaves, 3}, {kWave, 0.0f}, {kSpread, 25}, {kDrift, 30},
+                                 {kSyncMode, 0}, {kWidth, 85}, {kAttack, 700}, {kDecay, 1200}, {kSustain, 85}, {kRelease, 1500},
+                                 {kAtkCurve, 20}, {kDecCurve, 40}, {kRelCurve, 40}});
+        program("Hollow Bass",   {{kVoices, 6}, {kNotes, 1}, {kCoarse, -12}, {kWave, 33.3f}, {kSpread, 14}, {kDrift, 8}, {kSyncMode, 1},
+                                 {kSyncSkew, 0}, {kDrive, 20}, {kWidth, 25}, {kAttack, 3}, {kDecay, 250}, {kSustain, 55}, {kRelease, 90},
+                                 {kAtkCurve, 50}, {kDecCurve, 70}, {kRelCurve, 70}});
         program("Flux Flanger", {{kVoices, 8}, {kNotes, 4}, {kSpread, 15}, {kSyncMode, 2}, {kSyncRate, 0.5f}, {kSyncSkew, 0},
-                                 {kWidth, 70}, {kAttack, 20}, {kDecay, 600}, {kSustain, 85}, {kRelease, 400}});
+                                 {kWidth, 70}, {kAttack, 20}, {kDecay, 600}, {kSustain, 85}, {kRelease, 400},
+                                 {kAtkCurve, 40}, {kDecCurve, 60}, {kRelCurve, 60}});
+    }
+
+    // The Wave readout names the shape: "Saw" on a stop, "Saw>Pls 40%" between two stops.
+    bool formatValue(int index, float plainValue, std::string& out) override
+    {
+        if (index != kWave) return false;
+        out = ntp::waveLabel(plainValue * 0.01f);
+        return true;
     }
 
     // ----- lifecycle --------------------------------------------------------
@@ -171,7 +197,7 @@ private:
 
     struct Voice
     {
-        ADSR env;
+        ntp::ShapedEnv env;
         WavetableSine mod;               // FM modulator
         float phase[kSlots] = {0};
         float inc[kSlots] = {0};
@@ -183,16 +209,10 @@ private:
     struct Settings
     {
         int nSlots = 8, layout = 0, octaves = 3, notes = 4, syncMode = 1, spreadMode = 0;
-        float coarse = 0, fine = 0, waveMix = 0, pw = 0.5f, spread = 0, drift = 0, drive = 0, width = 0;
-        float syncRate = 1, syncSkew = 0, fmDepth = 0, fmRatio = 1, dc = 0;
+        ntp::WaveMap wave{2, 3, 0.0f}; float gA = 1.0f, gB = 1.0f;
+        float coarse = 0, fine = 0, pw = 0.5f, spread = 0, drift = 0, drive = 0, width = 0;
+        float syncRate = 1, syncSkew = 0, fmDepth = 0, fmRatio = 1;
     } s_{};
-
-    static float polyBlep(float t, float dt)
-    {
-        if (t < dt) { t /= dt; return t + t - t * t - 1.0f; }
-        if (t > 1.0f - dt) { t = (t - 1.0f) / dt; return t * t + t + t + 1.0f; }
-        return 0.0f;
-    }
 
     static int layoutSemis(int layout, int k, int octaves)
     {
@@ -210,7 +230,6 @@ private:
         s_.notes    = getInt(kNotes);
         s_.coarse   = (float)getInt(kCoarse);
         s_.fine     = get(kFine);
-        s_.waveMix  = get(kWave) * 0.01f;
         s_.pw       = get(kPwm) * 0.01f;
         s_.spread   = get(kSpread) * 0.01f;
         s_.spreadMode = getInt(kSpreadMode);
@@ -222,12 +241,15 @@ private:
         s_.syncSkew = get(kSyncSkew) * 0.01f;
         s_.fmDepth  = get(kFmDepth) * 0.01f;
         s_.fmRatio  = get(kFmRatio);
-        s_.dc       = s_.waveMix * (2.0f * s_.pw - 1.0f);   // mean of the pulse, removed from the output
+        s_.wave     = ntp::mapWave(get(kWave) * 0.01f);
+        s_.gA       = ntp::shapeGain(s_.wave.a, s_.pw);
+        s_.gB       = ntp::shapeGain(s_.wave.b, s_.pw);
         alloc_.setBendRange((float)getInt(kBend));
         vol_.setTarget(dbToGain(get(kVolume)));
 
         const float a = get(kAttack), d = get(kDecay), su = get(kSustain) * 0.01f, r = get(kRelease);
-        for (auto& v : voices_) v.env.set(a, d, su, r);
+        const float ca = get(kAtkCurve) * 0.01f, cd = get(kDecCurve) * 0.01f, cr = get(kRelCurve) * 0.01f;
+        for (auto& v : voices_) v.env.set(a, d, su, r, ca, cd, cr);
 
         // Drift: every ~0.4 s pick new random targets; glide towards them each block.
         const float dt = (float)ctx.numFrames / sr_;
@@ -333,8 +355,10 @@ private:
         if (fm) v.mod.setFrequency(hz * s_.fmRatio);
         const bool loopSync = s_.syncMode == 2;
         const float syncInc = s_.syncRate / sr_;
-        const float mix = s_.waveMix, pw = s_.pw, dc = s_.dc;
-        const bool useSaw = mix < 0.999f, usePulse = mix > 0.001f;
+        const float pw = s_.pw;
+        const ntp::WaveMap wm = s_.wave;
+        const float gA = s_.gA * (1.0f - wm.mix), gB = s_.gB * wm.mix;    // shape gains with the crossfade folded in
+        const bool two = wm.mix > 0.0f;                                     // two neighbouring shapes only while crossfading
 
         for (int i = 0; i < n; ++i)
         {
@@ -350,16 +374,8 @@ private:
                 float inc = v.inc[k] * fmScale;
                 if (inc > 0.49f) inc = 0.49f;
                 float t = v.phase[k];
-                const float b0 = polyBlep(t, inc);
-                float y = 0.0f;
-                if (useSaw)   y += (1.0f - mix) * ((2.0f * t - 1.0f) - b0);
-                if (usePulse)
-                {
-                    float p = (t < pw ? 1.0f : -1.0f) + b0;
-                    float t2 = t + 1.0f - pw; if (t2 >= 1.0f) t2 -= 1.0f;
-                    p -= polyBlep(t2, inc);
-                    y += mix * p - dc;   // dc = mix * (2*pw-1): the pulse's mean, removed so PWM does not shift the output
-                }
+                float y = gA * ntp::shapeAt(wm.a, sine_, t, inc, pw);
+                if (two) y += gB * ntp::shapeAt(wm.b, sine_, t, inc, pw);
                 t += inc; if (t >= 1.0f) t -= 1.0f;
                 v.phase[k] = t;
                 sumL += y * wl_[k];
@@ -372,6 +388,7 @@ private:
     }
 
     float sr_ = 44100.0f;
+    ntp::SineLUT sine_;
     Voice voices_[kNumVoices];
     VoiceAllocator<kNumVoices> alloc_;
     Smoother vol_;
