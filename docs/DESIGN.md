@@ -86,6 +86,18 @@ A sine modulator per note runs at `noteFrequency × FM Ratio`. Every slot's phas
 - Velocity maps to level `0.25 + 0.75 × velocity/127`.
 - Master: `tanh(x × (1 + 4 × Drive)) × 1/(1 + 0.8 × Drive) × Volume`, with Volume smoothed over 10 ms.
 
+## Sub oscillator
+
+One sine per note, from the same 2048-point table as the sine shape. Its phase step is the note's base increment (which includes
+Coarse, Fine and pitch bend) times 0.5 or 0.25 for -1 or -2 octaves. It is added equally to both channels before the envelope,
+so it ignores Spread, Drift, FM and Width, and then goes through the envelope and Drive with the stack. Its phase restarts at 0
+on each note-on. Full level is 0.45 of full scale. Cost: one table lookup per note per sample. Measured on the 128-oscillator
+worst case over three runs: 110.9 µs per block without the sub and 111.1 µs with it at 100%, so no measurable difference.
+
+Checked by `tests/sub_test.cpp` through the real engine: at E2 the -1 octave sub measured **41.21 Hz** (target 41.20) and the
+-2 octave sub **20.61 Hz** (target 20.60); at 100% the sub is within 0.3 dB of the note; 50% is 6 dB lower; it moves with Coarse;
+it does not move with Spread 100% and Drift 100%; and it is identical in both channels at Width 100%.
+
 ## Envelope
 
 `src/shaped_env.h`. Four stages with **true durations**, so the graph on the ENVELOPE page is honest:

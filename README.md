@@ -32,9 +32,11 @@ Every column of knobs is one stage of the engine.
 - **Per-note ADSR with a curve for each stage**: attack, decay and release times mean exactly what the graph shows, and each
   stage can be bent from slow-then-fast, through a straight line, to analog-style fast-then-slow. Drag the handles on the
   ENVELOPE page's graph, or turn the Q-Link knobs: both control the same parameters.
+- **Sub oscillator:** a pure sine one or two octaves below the note. It follows the note, Coarse, Fine and pitch bend, but ignores
+  Spread, Drift, FM and Width, so it stays steady and centred under the stack and keeps the low end solid.
 - Velocity sensitivity, pitch bend (range selectable), sustain pedal.
 - **Up to 8 notes** at once (oldest note stolen), stereo **Width** across the slots, **Drive** (tanh saturation).
-- **9 factory programs**, 27 parameters on three touch-screen pages mapped to the Q-Link knobs.
+- **9 factory programs**, 29 parameters on three touch-screen pages mapped to the Q-Link knobs.
 - Runs on **32-bit and 64-bit MPCs** (MPC X, X SE, Live, Live II, One, One+, Key 61/37, Force, Live III, XL). Instrument
   only, so it does not load on the MPC Sample.
 
@@ -60,13 +62,13 @@ Full walkthrough, sound-design recipes and troubleshooting: **[User guide](docs/
 | # | Program | Character |
 |---|---|---|
 | 1 | Init Core | Default starting point: 8 saw slots, mild spread |
-| 2 | Phoebus Bass | Mono, 12 slots an octave down, punchy note-sync, a little drive |
+| 2 | Phoebus Bass | Mono 12-slot bass with a -1 octave sub, punchy note-sync, a little drive |
 | 3 | Rover Pad | 16 slots, octave stack, random spread, heavy drift, slow attack, wide |
 | 4 | Kiwi Strings | 12 saw slots, wide spread, slow attack, free-running phases |
 | 5 | NERVA Brass | 6-slot octave stack, pulse blend, drive, skewed note-sync |
 | 6 | Pewee Lead | Mono 4-slot pulse lead with a touch of FM |
 | 7 | Glass Choir | 16 pure-sine slots in an octave stack: an organ-like choir of tones, slow attack |
-| 8 | Hollow Bass | Mono triangle bass an octave down: soft, hollow and round |
+| 8 | Hollow Bass | Mono triangle bass with a sub underneath: soft, hollow and round |
 | 9 | Flux Flanger | Looping phase sync at 0.5 Hz for a sweeping, flanger-like motion |
 
 ## Colour palettes

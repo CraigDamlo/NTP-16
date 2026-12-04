@@ -10,7 +10,8 @@ First release.
 - Phase sync (Free / Note / Loop) with skew
 - Per-note FM, velocity, pitch bend, sustain pedal, drive
 - Per-note ADSR with true stage durations and a bipolar curve per stage (Atk / Dec / Rel Curve)
-- Up to 8 notes, 9 factory programs, 27 parameters on 3 touch-screen pages (FLOW, CONTROL, ENVELOPE; column Q-Link groups)
+- Sub oscillator: a sine one or two octaves below the note (Sub Level, Sub Octave)
+- Up to 8 notes, 9 factory programs, 29 parameters on 3 touch-screen pages (FLOW, CONTROL, ENVELOPE; column Q-Link groups)
 - ENVELOPE page with the MPC's native Envelope widget (draggable handles and curve diamonds), untested on hardware
 - Nuclear-thermal-rocket mimic-panel UI in the default Logo Red palette (ten palettes available), with the Soap Box Rocket logo on the nameplate
 - Logo and name carved out of the MIT license (brand/, NOTICE.md)

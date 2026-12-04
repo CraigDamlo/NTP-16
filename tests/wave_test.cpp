@@ -1,6 +1,7 @@
 // wave_test.cpp - numerical checks for src/wave_shapes.h (no plugin framework needed).
 //   ./build.sh test        runs this, the envelope checks and the audio harness
 #include "../src/wave_shapes.h"
+#include "test_util.h"
 #include <complex>
 #include <cstdio>
 #include <vector>
@@ -12,15 +13,6 @@ static const double PI = 3.14159265358979323846;
 static float naiveSaw(float t) { return 2 * t - 1; }
 static float naiveTri(float t) { return t < 0.5f ? -1 + 4 * t : 3 - 4 * t; }
 static float naivePulse(float t, float pw) { return (t < pw ? 1.0f : -1.0f) - (2 * pw - 1); }
-
-static void fft(std::vector<std::complex<double>>& a)       // iterative radix-2
-{
-    const size_t n = a.size();
-    for (size_t i = 1, j = 0; i < n; ++i) { size_t bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) std::swap(a[i], a[j]); }
-    for (size_t len = 2; len <= n; len <<= 1)
-    { std::complex<double> wl = std::polar(1.0, -2 * PI / (double)len);
-      for (size_t i = 0; i < n; i += len) { std::complex<double> w = 1; for (size_t k = 0; k < len / 2; ++k) { auto u = a[i + k], v = a[i + k + len / 2] * w; a[i + k] = u + v; a[i + k + len / 2] = u - v; w *= wl; } } }
-}
 
 int main()
 {

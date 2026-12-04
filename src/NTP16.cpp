@@ -11,7 +11,7 @@
 //                  + spread (even or random static detune) + drift (slow random walk)
 //     FM: one sine modulator per note scales every slot's frequency
 //     sync: phases are reset on note-on (and optionally repeatedly) with a skew
-//   -> slots panned across the stereo field (Width) -> shaped ADSR * velocity
+//   -> slots panned across the stereo field (Width) + sub sine -> shaped ADSR * velocity
 //   -> sum of notes -> Drive (tanh) -> Volume -> out
 //
 // CPU: total oscillators = Voices x Notes. Default 8 x 4 = 32. Maximum is 16 x 8 = 128.
@@ -42,6 +42,7 @@ public:
         kFmDepth, kFmRatio,
         kAttack, kDecay, kSustain, kRelease,
         kAtkCurve, kDecCurve, kRelCurve,
+        kSubLevel, kSubOct,
         kNumParams
     };
 
@@ -93,6 +94,9 @@ public:
         addParam(floatParam ("atkcurve", "Atk Curve",   -100.0f, 100.0f, 30.0f, "%", 0));
         addParam(floatParam ("deccurve", "Dec Curve",   -100.0f, 100.0f, 60.0f, "%", 0));
         addParam(floatParam ("relcurve", "Rel Curve",   -100.0f, 100.0f, 60.0f, "%", 0));
+        // Appended after the envelope curves: a sub oscillator. One sine per note, one or two octaves below the note.
+        addParam(floatParam ("sublevel", "Sub Level",   0.0f, 100.0f, 0.0f, "%", 0));
+        addParam(choiceParam("suboct",   "Sub Octave",  {"-1 Oct", "-2 Oct"}, 0));
 
         if (numParams() != kNumParams) mpc::log("NTP-16: parameter count mismatch (%d vs %d)", numParams(), (int)kNumParams);
 
@@ -108,7 +112,7 @@ public:
             addProgram(name, std::move(v));
         };
         program("Init Core", {});
-        program("Phoebus Bass", {{kVoices, 12}, {kNotes, 1}, {kCoarse, -12}, {kSpread, 35}, {kDrift, 10}, {kWave, 73.3f},
+        program("Phoebus Bass", {{kVoices, 12}, {kNotes, 1}, {kSubLevel, 45}, {kSpread, 35}, {kDrift, 10}, {kWave, 73.3f},
                                  {kSyncMode, 1}, {kSyncSkew, 0}, {kDrive, 30}, {kWidth, 30},
                                  {kAttack, 2}, {kDecay, 300}, {kSustain, 60}, {kRelease, 80},
                                  {kAtkCurve, 60}, {kDecCurve, 80}, {kRelCurve, 80}});
@@ -130,7 +134,7 @@ public:
         program("Glass Choir",   {{kVoices, 16}, {kNotes, 6}, {kLayout, 1}, {kOctaves, 3}, {kWave, 0.0f}, {kSpread, 25}, {kDrift, 30},
                                  {kSyncMode, 0}, {kWidth, 85}, {kAttack, 700}, {kDecay, 1200}, {kSustain, 85}, {kRelease, 1500},
                                  {kAtkCurve, 20}, {kDecCurve, 40}, {kRelCurve, 40}});
-        program("Hollow Bass",   {{kVoices, 6}, {kNotes, 1}, {kCoarse, -12}, {kWave, 33.3f}, {kSpread, 14}, {kDrift, 8}, {kSyncMode, 1},
+        program("Hollow Bass",   {{kVoices, 6}, {kNotes, 1}, {kSubLevel, 55}, {kWave, 33.3f}, {kSpread, 14}, {kDrift, 8}, {kSyncMode, 1},
                                  {kSyncSkew, 0}, {kDrive, 20}, {kWidth, 25}, {kAttack, 3}, {kDecay, 250}, {kSustain, 55}, {kRelease, 90},
                                  {kAtkCurve, 50}, {kDecCurve, 70}, {kRelCurve, 70}});
         program("Flux Flanger", {{kVoices, 8}, {kNotes, 4}, {kSpread, 15}, {kSyncMode, 2}, {kSyncRate, 0.5f}, {kSyncSkew, 0},
@@ -202,6 +206,7 @@ private:
         float phase[kSlots] = {0};
         float inc[kSlots] = {0};
         float syncPhase = 0.0f;
+        float subPhase = 0.0f;                   // the sub oscillator's phase (one sine per note)
         float velGain = 1.0f;
         int note = -1;
     };
@@ -211,7 +216,7 @@ private:
         int nSlots = 8, layout = 0, octaves = 3, notes = 4, syncMode = 1, spreadMode = 0;
         ntp::WaveMap wave{2, 3, 0.0f}; float gA = 1.0f, gB = 1.0f;
         float coarse = 0, fine = 0, pw = 0.5f, spread = 0, drift = 0, drive = 0, width = 0;
-        float syncRate = 1, syncSkew = 0, fmDepth = 0, fmRatio = 1;
+        float syncRate = 1, syncSkew = 0, fmDepth = 0, fmRatio = 1, subLevel = 0, subMul = 0.5f;
     } s_{};
 
     static int layoutSemis(int layout, int k, int octaves)
@@ -241,6 +246,8 @@ private:
         s_.syncSkew = get(kSyncSkew) * 0.01f;
         s_.fmDepth  = get(kFmDepth) * 0.01f;
         s_.fmRatio  = get(kFmRatio);
+        s_.subLevel = get(kSubLevel) * 0.01f;
+        s_.subMul   = getInt(kSubOct) == 0 ? 0.5f : 0.25f;                  // -1 or -2 octaves
         s_.wave     = ntp::mapWave(get(kWave) * 0.01f);
         s_.gA       = ntp::shapeGain(s_.wave.a, s_.pw);
         s_.gB       = ntp::shapeGain(s_.wave.b, s_.pw);
@@ -302,7 +309,7 @@ private:
             Voice& v = voices_[vi];
             v.note = ev.note();
             v.velGain = 0.25f + 0.75f * ((float)ev.velocity() / 127.0f);
-            v.syncPhase = 0.0f;
+            v.syncPhase = 0.0f; v.subPhase = 0.0f;
             if (s_.syncMode == 0) { for (int k = 0; k < kSlots; ++k) v.phase[k] = rng_.nextFloat(); }   // free-running start
             else resetPhases(v);
             v.env.reset();
@@ -356,6 +363,9 @@ private:
         const bool loopSync = s_.syncMode == 2;
         const float syncInc = s_.syncRate / sr_;
         const float pw = s_.pw;
+        // Sub: a pure sine that follows the note, Coarse, Fine and pitch bend. It ignores Spread, Drift, FM and Width, so it stays
+        // steady and centred under the stack. Full level is 0.45 of full scale.
+        const float subInc = baseInc * s_.subMul, subAmp = s_.subLevel * 0.45f;
         const ntp::WaveMap wm = s_.wave;
         const float gA = s_.gA * (1.0f - wm.mix), gB = s_.gB * wm.mix;    // shape gains with the crossfade folded in
         const bool two = wm.mix > 0.0f;                                     // two neighbouring shapes only while crossfading
@@ -380,6 +390,12 @@ private:
                 v.phase[k] = t;
                 sumL += y * wl_[k];
                 sumR += y * wr_[k];
+            }
+            if (subAmp > 0.0f)
+            {
+                const float sub = subAmp * sine_(v.subPhase);
+                v.subPhase += subInc; if (v.subPhase >= 1.0f) v.subPhase -= 1.0f;
+                sumL += sub; sumR += sub;
             }
             const float g = v.env.process() * v.velGain;
             outL[i] += sumL * g;

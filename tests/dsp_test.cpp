@@ -75,6 +75,8 @@ int main(int argc, char** argv)
     run(dir, "pulse_pwm10",       {{P::kWave, 100}, {P::kPwm, 10}, {P::kSpread, 0}, {P::kDrift, 0}, {P::kVoices, 1}}, {60}, 2.0f);
     run(dir, "octaves_16",        {{P::kVoices, 16}, {P::kLayout, 1}, {P::kOctaves, 6}, {P::kNotes, 8}}, {48, 52, 55, 60}, 2.0f);
     run(dir, "worst_128_osc",     {{P::kVoices, 16}, {P::kNotes, 8}, {P::kWave, 83.3f},   /* saw>pulse crossfade: two shapes per slot */ {P::kFmDepth, 60}, {P::kSyncMode, 2}, {P::kSyncRate, 8}}, {36, 40, 43, 47, 48, 52, 55, 60}, 2.0f);
+    run(dir, "worst_128_osc_sub", {{P::kVoices, 16}, {P::kNotes, 8}, {P::kWave, 83.3f}, {P::kFmDepth, 60}, {P::kSyncMode, 2}, {P::kSyncRate, 8}, {P::kSubLevel, 100}}, {36, 40, 43, 47, 48, 52, 55, 60}, 2.0f);
+    run(dir, "bass_with_sub",     {{P::kVoices, 12}, {P::kNotes, 1}, {P::kSpread, 40}, {P::kSubLevel, 60}, {P::kSubOct, 0}}, {40}, 2.0f);
     run(dir, "high_note_C8_saw",  {{P::kVoices, 1}, {P::kSpread, 0}, {P::kDrift, 0}, {P::kWave, 66.667f}}, {108}, 1.0f);
     run(dir, "high_note_C8_tri",  {{P::kVoices, 1}, {P::kSpread, 0}, {P::kDrift, 0}, {P::kWave, 33.333f}}, {108}, 1.0f);
     run(dir, "high_note_C8_sine", {{P::kVoices, 1}, {P::kSpread, 0}, {P::kDrift, 0}, {P::kWave, 0.0f}}, {108}, 1.0f);

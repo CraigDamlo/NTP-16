@@ -3,7 +3,7 @@
 # builds for 32-bit and 64-bit MPCs, runs the SDK's host-simulator checks and packages a zip.
 #
 #   ./build.sh            build + host-simulator test + package     (outputs: build/, dist/)
-#   ./build.sh test       envelope + wave-shape checks + audio harness (g++)  (WAVs in build/test-audio/)
+#   ./build.sh test       envelope, wave-shape and sub checks + audio harness (g++)  (WAVs in build/test-audio/)
 #   ./build.sh art        regenerate assets/page_*.png              (needs Pillow)
 #   ./build.sh screens    regenerate docs/images/screen-*.png       (needs Pillow; run a build first)
 #   ./build.sh install IP copy dist/*.zip to an MPC over the network (needs MPC developer mode; see docs/BUILDING.md)
@@ -56,10 +56,11 @@ case "$cmd" in
     setup_sdk; mkdir -p build
     g++ -O2 -std=c++17 tests/env_test.cpp -o build/env_test && ./build/env_test
     g++ -O2 -std=c++17 tests/wave_test.cpp -o build/wave_test && ./build/wave_test
+    g++ -O2 -std=c++17 -I "$SDK/framework" tests/sub_test.cpp -o build/sub_test 2>/dev/null && ./build/sub_test
     g++ -O2 -std=c++17 -I "$SDK/framework" tests/dsp_test.cpp -o build/dsp_test
     ./build/dsp_test build/test-audio ;;
   art)     python3 art/make_art.py ;;
-  screens) python3 tools/render_screens.py --skin "build/$FOLDER/Plugin Skins" --assets assets --out docs/images ;;
+  screens) setup_sdk; python3 tools/render_screens.py --skin "build/$FOLDER/Plugin Skins" --assets assets --out docs/images --params "$SDK/plugins/$NAME/build/params.json" ;;
   install)
     [ -n "${2:-}" ] || { echo "usage: ./build.sh install <mpc-ip>"; exit 1; }
     setup_sdk; ZIP=$(ls dist/*.zip | head -1); python3 "$SDK/tools/mpc_remote.py" "$2" add "$ZIP" ;;

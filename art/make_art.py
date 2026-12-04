@@ -181,25 +181,6 @@ def control_drums(img, ci, ri):
     d.text((x + 116, y + 62), "PHASE SYNC", font=MONO(11), fill=WMUTED, anchor="lm")
     d.text((x + 116, y + 78), "SYNC = DRUM TURN", font=MONO(10), fill=WMUTED, anchor="lm")
 
-def gauge(img, ci, ri, label_ru, label_en, frac):
-    d = ImageDraw.Draw(img); x, y = COLX[ci], ROWY[ri]; cx, cy, r = x + 56, y + 53, 42
-    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=((0xf4, 0xf2, 0xe6) if LIGHT else mix(BG, (0, 0, 0), 0.25)), outline=(DARK if LIGHT else mix(PLATE, CREAM, 0.45)), width=3)
-    for k in range(0, 11):
-        a = math.radians(135 + 27 * k)
-        d.line([(cx + (r - 9) * math.cos(a), cy + (r - 9) * math.sin(a)), (cx + (r - 3) * math.cos(a), cy + (r - 3) * math.sin(a))], fill=WTXT if k < 8 else ACCENT, width=2)
-    a = math.radians(135 + 270 * frac); d.line([(cx, cy), (cx + (r - 8) * math.cos(a), cy + (r - 8) * math.sin(a))], fill=ACCENT, width=3)
-    d.ellipse([cx - 4, cy - 4, cx + 4, cy + 4], fill=WTXT)
-    d.text((x + 116, y + 44), label_ru, font=BOLD(18), fill=WTXT, anchor="lm"); d.text((x + 116, y + 68), label_en, font=MONO(11), fill=WMUTED, anchor="lm")
-
-def bargraph(img, ci, ri, label_ru, label_en, lit):
-    d = ImageDraw.Draw(img); x, y = COLX[ci], ROWY[ri]
-    for k in range(20):
-        if LIGHT: col = MUTED if k < 12 else (GLOW if k < 16 else ACCENT)
-        else: col = mix(CREAM, BG, 0.35) if k < 12 else (mix(ACCENT, CREAM, 0.3) if k < 16 else ACCENT)
-        bx = x + 12 + k * 12
-        d.rectangle([bx, y + 22, bx + 8, y + 60], fill=col if k < lit else (mix(DARKP, INK, 0.12) if LIGHT else mix(BG, PLATE, 0.6)), outline=DARK)
-    d.text((x + 12, y + 80), label_ru, font=BOLD(16), fill=WTXT, anchor="lm"); d.text((x + CW - 8, y + 80), label_en, font=MONO(11), fill=WMUTED, anchor="rm")
-
 def nameplate(img, ci):
     d = ImageDraw.Draw(img); x0, x1 = PLX[ci] + 14, PLX[ci] + PLW - 14; y0, y1 = 60, 590
     d.rounded_rectangle([x0, y0, x1, y1], radius=8, fill=NPF, outline=mix(NPF, CREAM, 0.42), width=3)
@@ -287,11 +268,11 @@ def page_ctrl(out):
     img = base(); plate(img, 0); plate(img, 1); wide_plate(img)
     for ci in (0, 1):
         for ri in range(4): window(img, ci, ri)
-    control_drums(img, 0, 3); gauge(img, 1, 2, "PRESSURE", "COOLANT LOOP", 0.55); bargraph(img, 1, 3, "TEMP", "COOLANT LOOP", 13)
+    control_drums(img, 0, 3)
     logo_nameplate(img, load_logo())
     pipe(img, 0, HOT); pipe(img, 1, HOT)
     for gi in range(2): sense_line(img, gi, 174); sense_line(img, gi, 475)
-    header(img, [("CONTROL DRUMS", "PHASE SYNC"), ("COOLANT LOOP", "FM"), ("", ""), ("", "")])
+    header(img, [("CONTROL DRUMS", "PHASE SYNC"), ("AUXILIARY", "FM · SUB OSCILLATOR"), ("", ""), ("", "")])
     span_header(img, 653, 1270, "03", "NTP-16", "SOAP BOX ROCKET", COLS[2] if COLS else ACCL)
     bottom_rail(img); img.convert("RGB").save(os.path.join(out, "page_ctrl.png"))
 

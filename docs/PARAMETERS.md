@@ -1,6 +1,6 @@
 # Parameter reference
 
-27 parameters. **The order below is permanent**: it is how the MPC saves projects and presets, so new parameters are only
+29 parameters. **The order below is permanent**: it is how the MPC saves projects and presets, so new parameters are only
 ever appended at the end.
 
 | # | Parameter | Page / column | Range | Default | What it does |
@@ -23,7 +23,7 @@ ever appended at the end.
 | 15 | Sync Mode | CONTROL 1 (control drums) | Free, Note, Loop | Note | Free = random start phases; Note = reset on note-on; Loop = reset repeatedly |
 | 16 | Sync Rate | CONTROL 1 | 0.05 to 20 Hz (log) | 1 Hz | Reset rate in Loop mode |
 | 17 | Sync Skew | CONTROL 1 | 0 to 100% | 0% | Phase fan-out at each reset: 0% aligned, 100% spread evenly across slots |
-| 18 | FM Depth | CONTROL 2 (coolant loop) | 0 to 100% | 0% | Amount of per-note FM; 100% = ±50% frequency deviation |
+| 18 | FM Depth | CONTROL 2 (auxiliary) | 0 to 100% | 0% | Amount of per-note FM; 100% = ±50% frequency deviation |
 | 19 | FM Ratio | CONTROL 2 | 0.25 to 8 (log) | 1.0x | Modulator frequency as a multiple of the note frequency |
 | 20 | Attack | ENVELOPE 1 | 1 to 5000 ms (log) | 5 ms | Time to rise from the current level to full level |
 | 21 | Decay | ENVELOPE 1 | 1 to 5000 ms (log) | 300 ms | Time to fall from full level to the Sustain level |
@@ -32,6 +32,8 @@ ever appended at the end.
 | 24 | Atk Curve | ENVELOPE 2 | -100 to +100% | +30% | Attack shape: 0 straight, + fast then slow, - slow then fast |
 | 25 | Dec Curve | ENVELOPE 2 | -100 to +100% | +60% | Decay shape (same scale) |
 | 26 | Rel Curve | ENVELOPE 2 | -100 to +100% | +60% | Release shape (same scale) |
+| 27 | Sub Level | CONTROL 2 | 0 to 100% | 0% | Level of the sub oscillator (a sine, one note per voice) |
+| 28 | Sub Octave | CONTROL 2 | -1 Oct, -2 Oct | -1 Oct | How far below the note the sub sits |
 
 ## Wave details
 
@@ -45,6 +47,18 @@ The knob has four stops, evenly spaced: **Sine 0%, Triangle 33.3%, Saw 66.7%, Pu
   loudness.
 - All shapes start in phase at the bottom of their cycle (except pulse, which starts high), so sine, triangle and saw crossfade
   coherently, and phase sync resets line up.
+
+## Sub details
+
+A single pure sine per note, one octave (-1) or two octaves (-2) below the note.
+
+- It follows the note, **Coarse, Fine and pitch bend**, so it is always the same interval below the stack.
+- It ignores **Spread, Drift, FM and Width**: it stays steady and in the centre, which is the point.
+- It passes through the envelope, velocity and **Drive**, like the rest of the sound.
+- 100% is 0.45 of full scale, about the same level as a lone sine stack slot (measured: within 0.3 dB).
+- It restarts at the same point on every note-on, so it lines up with the stack's note-sync phase.
+- Because it follows Coarse, do not combine Sub with a very negative Coarse: a -1 octave sub under Coarse -12 sits two octaves
+  below the note you play, and may be below hearing on small speakers. Use the sub to go low instead.
 
 ## Envelope details
 

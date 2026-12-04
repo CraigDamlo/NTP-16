@@ -31,10 +31,11 @@ lg = lambda v, lo, hi: math.log(v / lo) / math.log(hi / lo)
 D = {0: ((-6 + 40) / 46, "-6.0 dB", None), 1: ((8 - 1) / 15, "8", None), 2: (0, "Unison", 0), 3: ((3 - 1) / 5, "3", None),
      4: ((4 - 1) / 7, "4", None), 5: (.5, "0 st", None), 6: (.5, "0 ct", None), 7: (2 / 3, "Saw", None), 8: ((50 - 5) / 90, "50%", None),
      9: (.3, "30%", None), 10: (0, "Even", 0), 11: (.15, "15%", None), 12: (0, "0%", None), 13: (.5, "50%", None),
-     14: (2 / 24, "2 st", None), 15: (.5, "Note", 1), 16: (lg(1, .05, 20), "1.00 Hz", None), 17: (2 / 3, "Saw", None),
+     14: (2 / 24, "2 st", None), 15: (.5, "Note", 1), 16: (lg(1, .05, 20), "1.00 Hz", None), 17: (0, "0%", None),
      18: (0, "0%", None), 19: (lg(1, .25, 8), "1.0x", None), 20: (lg(5, 1, 5000), "5 ms", None), 21: (lg(300, 1, 5000), "300 ms", None),
      22: (.8, "80%", None), 23: (lg(250, 1, 5000), "250 ms", None),
-     24: ((30 + 100) / 200, "30%", None), 25: ((60 + 100) / 200, "60%", None), 26: ((60 + 100) / 200, "60%", None)}
+     24: ((30 + 100) / 200, "30%", None), 25: ((60 + 100) / 200, "60%", None), 26: ((60 + 100) / 200, "60%", None),
+     27: (0, "0%", None), 28: (0, "-1 Oct", 0)}
 
 def text(d, box, s, style):
     x, y, w, h = box; f = F(style["font"]["height"]); col = rgba(style["colour"]); j = style["justification"]
@@ -90,10 +91,20 @@ def render(tab, defs, film, art, out):
                 img.alpha_composite(film[sd["onImage" if sel == sd["buttonId"] else "offImage"]], (x, y))
     img.convert("RGB").save(out); print("wrote", out)
 
+def check_defaults(params_json):
+    """Fail loudly if the readout table D disagrees with the plugin's real parameter defaults (built params.json)."""
+    params = json.load(open(params_json))["params"]; bad = []
+    for q in params:
+        i = q["index"]
+        if i not in D: bad.append("parameter %d (%s) has no entry in D" % (i, q["name"]))
+        elif abs(D[i][0] - q["default"]) > 0.006: bad.append("parameter %d (%s): screenshot %.3f, plugin default %.3f" % (i, q["name"], D[i][0], q["default"]))
+    if bad: raise SystemExit("render_screens: the table D is out of step with the plugin:\n  " + "\n  ".join(bad))
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--skin", required=True, help='the built "Plugin Skins" folder'); ap.add_argument("--assets", default="assets")
-    ap.add_argument("--out", default="docs/images"); a = ap.parse_args()
+    ap.add_argument("--out", default="docs/images"); ap.add_argument("--params", help="built params.json: check the default readouts against it"); a = ap.parse_args()
+    if a.params: check_defaults(a.params)
     t = json.load(open(os.path.join(a.skin, "TUI.json")))["pageData"]
     defs = {x["key"]: x["value"]["componentsData"] for x in t["componentDefinitions"]["localComponentDefinitions"]}
     film = {n: Image.open(os.path.join(a.skin, n)).convert("RGBA") for n in os.listdir(a.skin) if n.endswith(".png")}

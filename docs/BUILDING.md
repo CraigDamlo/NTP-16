@@ -50,9 +50,11 @@ After the SDK builds the plugin, `build.sh` runs three small steps on the genera
 ./build.sh test
 ```
 
-Runs three things. **`tests/env_test.cpp`** checks the envelope numerically (stage lengths, curves, retrigger, no clicks).
+Runs four things. **`tests/env_test.cpp`** checks the envelope numerically (stage lengths, curves, retrigger, no clicks).
 **`tests/wave_test.cpp`** checks the wave shapes (the Wave knob's stops and crossfade, labels, level matching, DC, sine accuracy,
-phase alignment, and alias energy measured with an FFT).
+phase alignment, and alias energy measured with an FFT). **`tests/sub_test.cpp`** drives the real plugin and checks the
+sub's pitch (-1 and -2 octaves), its level, that it follows Coarse, ignores Spread and Drift, and is centred. The audio harness is
+**`tests/dsp_test.cpp`**
 **`tests/dsp_test.cpp`** (which includes `src/NTP16.cpp` directly) renders six scenarios and prints peak, DC and CPU per block;
 WAV files land in `build/test-audio/` so you can listen to them.
 

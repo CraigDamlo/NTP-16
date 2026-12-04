@@ -64,14 +64,14 @@ of that column then control its parameters.
 | 3 | **REACTOR** | Spread, Spread Mode, Drift | Detune and instability across the slots. The 16 glowing fuel elements are the 16 slots |
 | 4 | **NOZZLE** | Volume, Drive, Width, Bend | Output: level, saturation, stereo spread, pitch-bend range |
 
-### CONTROL page: phase sync and FM
+### CONTROL page: phase sync, FM and sub
 
 ![CONTROL page](images/screen-control.png)
 
 | Column | Stage | Parameters | What it does |
 |---|---|---|---|
 | 1 | **CONTROL DRUMS** | Sync Mode, Sync Rate, Sync Skew | Phase sync: when and how the slots' phases are reset |
-| 2 | **COOLANT LOOP** | FM Depth, FM Ratio | Frequency modulation. The pressure gauge and temperature bar are decoration |
+| 2 | **AUXILIARY** | FM Depth, FM Ratio, Sub Level, Sub Octave | Frequency modulation, and the sub oscillator |
 | 3 and 4 | Nameplate | none | The Soap Box Rocket logo and model plate |
 
 ### ENVELOPE page: times, sustain and curves
@@ -117,10 +117,14 @@ which is a mock-up. See [Troubleshooting](#7-troubleshooting) if the graph misbe
 
 Starting points, not rules. Start from **Init Core** and change only what is listed.
 
-**Fat unison bass.** Voices 12, Notes 1, Coarse -12, Spread 30 to 40, Wave 73 (a touch of pulse over saw), Sync Mode Note with Skew 0, Drive 30. On
+**Fat unison bass.** Voices 12, Notes 1, Sub Level 45 with Sub Octave -1, Spread 30 to 40, Wave 73 (a touch of pulse over saw), Sync Mode Note with Skew 0, Drive 30. On
 the ENVELOPE page: short Decay (300 ms) with Sustain around 60%, Release 80 ms, Dec Curve and Rel Curve +80%. (This is close
 to the *Phoebus Bass* program.) Skew 0 puts every slot at the same phase on each note-on, which gives a punchy attack before
 the detune pulls them apart.
+
+**Solid low end.** Add **Sub Level** (try 30 to 60%) to any stack patch. A bank of detuned saws spreads its fundamental across
+slightly different pitches, which smears the bass. The sub is a single steady sine an octave below, so the weight stays put. Use
+**-2 Oct** for a rumble two octaves down, on speakers that reach it.
 
 **Wide, slowly moving pad.** Voices 16, Spread 60 with Spread Mode Random, Drift 40, Sync Mode Free, Width 85. Envelope: Attack
 around a second, Release a second or more, curves modest (20 to 50%). (See *Rover Pad*, *Kiwi Strings*.)
@@ -133,7 +137,7 @@ stage ends are exact, so Decay is the time the pluck actually takes to fade to t
 **Glass choir.** Wave at the Sine stop (0%), Voices 16, Layout Octaves with Octaves 3, Spread 25, Drift 30, Sync Free, slow
 Attack and long Release. A stack of pure sines is very smooth. (See *Glass Choir*.) Try a little FM Depth for bell tones.
 
-**Hollow bass.** Wave at the Triangle stop (33%), Voices 6, Notes 1, Coarse -12, light Spread, a little Drive. (See *Hollow Bass*.)
+**Hollow bass.** Wave at the Triangle stop (33%), Voices 6, Notes 1, Sub Level 55, light Spread, a little Drive. (See *Hollow Bass*.)
 
 **Octave drone.** Layout Octaves, Octaves 4 to 6, Voices 12 to 16, low Spread, some Drift, long Release. Each slot is
 assigned an octave in turn, so the stack covers the range you choose.
@@ -162,6 +166,9 @@ Flanger*.) Very bright settings with fast rates can click; see the tips below.
 - **Sync Skew** is how far apart the phases are fanned out when they are reset: 0% all aligned, 100% spread evenly.
 - **Width** at 0% is mono. At 100% the slots are spread far left and right.
 - **Envelope curves** are per stage: a straight line (0%) sounds clean and clinical, positive curves sound more analog.
+- **Sub** follows the note, Coarse, Fine and pitch bend, and ignores Spread, Drift, FM and Width. Playing a patch low and using the
+  sub is better than dropping Coarse, because the sub follows Coarse and can fall below what small speakers reproduce. A -1 octave
+  sub under a note at 82 Hz is at 41 Hz: use headphones or full-range speakers to judge it.
 - **Drive** adds saturation and is level-compensated, but the character changes a lot, so re-check **Volume**.
 - **CPU:** total oscillators = **Voices × Notes**. If the MPC crackles or its CPU meter climbs, lower **Voices** or **Notes**.
   Details in [DESIGN.md](DESIGN.md).

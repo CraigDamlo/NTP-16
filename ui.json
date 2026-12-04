@@ -102,11 +102,17 @@
           "param": "Sync Skew",
           "widget": "knob"
         },
+        {
+          "param": "Sub Level",
+          "widget": "knob"
+        },
         "empty",
         "empty",
         "empty",
-        "empty",
-        "empty",
+        {
+          "param": "Sub Octave",
+          "widget": "switch"
+        },
         "empty",
         "empty"
       ]
