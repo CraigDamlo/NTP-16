@@ -5,10 +5,12 @@
 #   ./build.sh            build + host-simulator test + package     (outputs: build/, dist/)
 #   ./build.sh test       envelope, wave-shape and sub checks + audio harness (g++)  (WAVs in build/test-audio/)
 #   ./build.sh art        regenerate assets/page_*.png              (needs Pillow)
+#   ./build.sh tile       regenerate tile/soundsmode.png            (needs Pillow)
 #   ./build.sh screens    regenerate docs/images/screen-*.png       (needs Pillow; run a build first)
 #   ./build.sh install IP copy dist/*.zip to an MPC over the network (needs MPC developer mode; see docs/BUILDING.md)
 #   ./build.sh clean      remove build/, dist/ and .sdk/
 #   NO_ENVELOPE_WIDGET=1 ./build.sh   build without the MPC Envelope widget (fallback if the widget misbehaves on hardware)
+#   NO_SOUNDS_TILE=1 ./build.sh        build without the Sounds-browser tile (fallback if it misbehaves on hardware)
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -43,6 +45,14 @@ case "$cmd" in
     else
       echo "NO_ENVELOPE_WIDGET set: building without the MPC Envelope widget (the ENVELOPE page keeps its knobs; the graph area stays blank)"
     fi
+    BUILT="$SDK/plugins/$NAME/build/$FOLDER"
+    if [ -z "${NO_SOUNDS_TILE:-}" ]; then
+      # Sounds > INSTRUMENTS browser: a 270x110 tile, and (optionally) a Default preset so tapping the tile opens the plugin
+      mkdir -p "$BUILT/Plugin Skins/browser_images"; cp tile/soundsmode.png "$BUILT/Plugin Skins/browser_images/soundsmode.png"
+      if ls tile/*.xpl >/dev/null 2>&1; then mkdir -p "$BUILT/Presets"; cp tile/*.xpl "$BUILT/Presets/"; echo "Sounds tile + preset(s) added"; else echo "Sounds tile added (no tile/*.xpl preset yet: see tile/README.md)"; fi
+    else
+      echo "NO_SOUNDS_TILE set: building without the Sounds-browser tile"
+    fi
     (cd "$SDK" && python3 tools/validate.py "plugins/$NAME/build/$FOLDER" --params "plugins/$NAME/build/params.json")
     NATIVE=$(find "$SDK/plugins/$NAME/build/native" -maxdepth 1 -type f \( -name '*.so' -o -name '*.dylib' -o -name '*.dll' \) | head -1)
     [ -n "$NATIVE" ] || { echo "!! native test build not found"; exit 1; }
@@ -60,10 +70,11 @@ case "$cmd" in
     g++ -O2 -std=c++17 -I "$SDK/framework" tests/dsp_test.cpp -o build/dsp_test
     ./build/dsp_test build/test-audio ;;
   art)     python3 art/make_art.py ;;
+  tile)    python3 art/make_tile.py ;;
   screens) setup_sdk; python3 tools/render_screens.py --skin "build/$FOLDER/Plugin Skins" --assets assets --out docs/images --params "$SDK/plugins/$NAME/build/params.json" ;;
   install)
     [ -n "${2:-}" ] || { echo "usage: ./build.sh install <mpc-ip>"; exit 1; }
     setup_sdk; ZIP=$(ls dist/*.zip | head -1); python3 "$SDK/tools/mpc_remote.py" "$2" add "$ZIP" ;;
   clean)   rm -rf build dist "$SDK" ;;
-  *)       sed -n '2,11p' "$0"; exit 1 ;;
+  *)       sed -n '2,13p' "$0"; exit 1 ;;
 esac

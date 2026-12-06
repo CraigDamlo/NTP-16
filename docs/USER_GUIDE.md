@@ -32,6 +32,11 @@ the three screens, playing it, and getting good sounds out of it.
 4. Insert the drive (or restart the MPC if the plugin does not appear).
 5. On an instrument track, create a **plugin program** and choose **NTP-16** from the **External Plugins** list.
 
+**Finding it in the Sounds browser.** After installing and restarting, NTP-16 should appear as a picture tile (the Soap Box Rocket
+logo and "NTP-16") under **Sounds → Instruments**. This relies on a mechanism the MPC community discovered rather than anything in Akai's
+SDK, and it is untested with NTP-16. If the tile appears but tapping it does nothing, the plugin needs a **Default preset**: see
+[tile/README.md](../tile/README.md). If there is no tile, you can still add NTP-16 from the plugin list as in step 5.
+
 **Updating:** copy the new folder over the old one, then remove and re-add the plugin on the track (restart the MPC if the
 screens changed). **Uninstalling:** delete the folder from `VST2 Plugins`. Projects that used it still open, but the sound
 will be missing.
@@ -178,6 +183,7 @@ Flanger*.) Very bright settings with fast rates can click; see the tips below.
 | Problem | Try |
 |---|---|
 | NTP-16 is not in the plugin list | MPC OS must be 3.10.1 or later. Both **Enable Enhancements** and **External Plugin Support** must be on. The folder must be inside a top-level `VST2 Plugins` folder with its name unchanged. Restart the MPC. Make sure you are looking in a **plugin program** (instrument), not an effect slot |
+| No picture tile under Sounds → Instruments, or tapping it does nothing | The tile is an unofficial, untested feature. Restart the MPC (it indexes at start-up). A tile with no Default preset does nothing when tapped: see [tile/README.md](../tile/README.md). You can always add NTP-16 from the plugin list instead |
 | It does not appear on an MPC Sample | The MPC Sample loads effects only. NTP-16 is an instrument |
 | No sound | Check the track plays the plugin program, **Volume** is not at its minimum, and **Notes** is at least 1 |
 | Crackling or high CPU | Reduce **Voices** and/or **Notes**; avoid FM plus Loop sync at maximum Voices on older 32-bit models |

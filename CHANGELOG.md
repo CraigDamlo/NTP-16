@@ -14,6 +14,7 @@ First release.
 - Up to 8 notes, 9 factory programs, 29 parameters on 3 touch-screen pages (FLOW, CONTROL, ENVELOPE; column Q-Link groups)
 - ENVELOPE page with the MPC's native Envelope widget (draggable handles and curve diamonds), untested on hardware
 - Nuclear-thermal-rocket mimic-panel UI in the default Logo Red palette (ten palettes available), with the Soap Box Rocket logo on the nameplate
+- Sounds-browser tile (270 × 110) shipped at `Plugin Skins/browser_images/soundsmode.png`; optional Default preset from `tile/*.xpl`. Untested on hardware
 - Logo and name carved out of the MIT license (brand/, NOTICE.md)
 - Built for 32-bit (ARMv7) and 64-bit (AArch64) MPCs; passes the SDK host-simulator checks
 - Known: untested on hardware

@@ -37,6 +37,8 @@ Every column of knobs is one stage of the engine.
 - Velocity sensitivity, pitch bend (range selectable), sustain pedal.
 - **Up to 8 notes** at once (oldest note stolen), stereo **Width** across the slots, **Drive** (tanh saturation).
 - **9 factory programs**, 29 parameters on three touch-screen pages mapped to the Q-Link knobs.
+- **A picture tile in the Sounds browser** (Sounds → Instruments), 270 × 110 px with the Soap Box Rocket logo. Community-documented
+  mechanism, **untested here**: see [tile/README.md](tile/README.md).
 - Runs on **32-bit and 64-bit MPCs** (MPC X, X SE, Live, Live II, One, One+, Key 61/37, Force, Live III, XL). Instrument
   only, so it does not load on the MPC Sample.
 
@@ -114,6 +116,7 @@ brand/                 Soap Box Rocket logo files (NOT MIT: see brand/README.md)
 tools/render_screens.py  renders the mock-up screenshots from the built skin
 tools/patch_skin.py    post-build fix-up for light palettes (switch caption colour)
 tools/add_envelope.py  post-build step that adds the MPC's Envelope widget to the ENVELOPE page
+tile/                  the Sounds-browser tile (soundsmode.png); drop a 0000-Default.xpl here to make it tappable
 tests/env_test.cpp     numerical checks for the envelope (stage timing, curves, retrigger)
 tests/dsp_test.cpp     native offline audio test harness
 build.sh               build / test / package helper

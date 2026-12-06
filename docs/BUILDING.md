@@ -33,6 +33,13 @@ MPC, which has no crash protection for plugins.
 `build.sh` pins the SDK commit it was developed against (`SDK_REF`). To try a newer SDK, change `SDK_REF` and re-run;
 re-run the tests before trusting the result.
 
+### The Sounds-browser tile
+
+`tile/soundsmode.png` (270 × 110, drawn by `art/make_tile.py`; regenerate with `./build.sh tile`) is copied into the built plugin at
+`Plugin Skins/browser_images/soundsmode.png`, and any `tile/*.xpl` into `Presets/`. This mechanism comes from the community
+(see [tile/README.md](../tile/README.md)), not from Akai's SDK, and is untested with NTP-16: if it misbehaves, build without it with
+`NO_SOUNDS_TILE=1 ./build.sh`.
+
 ### Post-build steps
 
 After the SDK builds the plugin, `build.sh` runs three small steps on the generated touch-screen skin, then the SDK's validator:
