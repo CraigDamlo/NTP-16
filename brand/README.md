@@ -27,7 +27,7 @@ brand assets above, or in the copies of the logo that are drawn into the plugin'
 - modify the logo, or remove it while keeping the rest of the branding.
 
 **If you fork or modify NTP-16:** replace the brand assets with your own. `./build.sh` still works without them: if
-`soap-box-rocket-logo-name.png` is missing, the nameplate shows a plain text placeholder instead.
+`soap-box-rocket-logo-name.png` is missing, the logo plate shows a plain text placeholder instead.
 
 For permission requests, open an issue or contact the copyright holder.
 

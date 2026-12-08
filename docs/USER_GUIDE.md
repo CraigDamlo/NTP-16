@@ -54,9 +54,8 @@ Play from the pads, a keyboard or the sequencer.
 
 ## 4. The three screens
 
-The panel is a control-room *mimic diagram* of a nuclear thermal rocket. Hydrogen flows left to right through four
-stages, and **each column is one stage**. When you touch a control, the MPC outlines its whole column; the four Q-Link knobs
-of that column then control its parameters.
+Each page is a grid of four columns, and **each column is a group of four Q-Link controls**. When you touch a control, the MPC outlines its whole
+column; the four Q-Link knobs of that column then control its parameters. The column titles tell you what each group does.
 
 ### FLOW page: the sound path
 
@@ -64,10 +63,10 @@ of that column then control its parameters.
 
 | Column | Stage | Parameters | What it does to the sound |
 |---|---|---|---|
-| 1 | **TANK** | Coarse, Fine, Wave, PWM | The raw material: pitch, the wave shape (Sine, Triangle, Saw, Pulse) and the pulse width |
-| 2 | **TURBOPUMP** | Voices, Layout, Octaves, Notes | How the oscillators are stacked: how many slots, in what intervals, and how many notes |
-| 3 | **REACTOR** | Spread, Spread Mode, Drift | Detune and instability across the slots. The 16 glowing fuel elements are the 16 slots |
-| 4 | **NOZZLE** | Volume, Drive, Width, Bend | Output: level, saturation, stereo spread, pitch-bend range |
+| 1 | **OSCILLATOR** | Coarse, Fine, Wave, PWM | The raw material: pitch, the wave shape (Sine, Triangle, Saw, Pulse) and the pulse width |
+| 2 | **STACK** | Voices, Layout, Octaves, Notes | How the oscillators are stacked: how many slots, in what intervals, and how many notes |
+| 3 | **DETUNE** | Spread, Spread Mode, Drift | Detune and instability across the slots. The row of 16 dots is the 16 oscillator slots |
+| 4 | **OUTPUT** | Volume, Drive, Width, Bend | Output: level, saturation, stereo spread, pitch-bend range |
 
 ### CONTROL page: phase sync, FM and sub
 
@@ -75,9 +74,9 @@ of that column then control its parameters.
 
 | Column | Stage | Parameters | What it does |
 |---|---|---|---|
-| 1 | **CONTROL DRUMS** | Sync Mode, Sync Rate, Sync Skew | Phase sync: when and how the slots' phases are reset |
+| 1 | **PHASE SYNC** | Sync Mode, Sync Rate, Sync Skew | Phase sync: when and how the slots' phases are reset |
 | 2 | **AUXILIARY** | FM Depth, FM Ratio, Sub Level, Sub Octave | Frequency modulation, and the sub oscillator |
-| 3 and 4 | Nameplate | none | The Soap Box Rocket logo and model plate |
+| 3 and 4 | Logo plate | none | The Soap Box Rocket logo and model name |
 
 ### ENVELOPE page: times, sustain and curves
 

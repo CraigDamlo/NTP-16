@@ -4,10 +4,9 @@
 
 Stack up to 16 band-limited oscillators per note, each morphing through sine, triangle, saw and pulse, fan them out as unison, octave or fifth stacks, detune and
 drift them, snap their phases together with sync, add FM and shape it all with a per-note envelope. The touch screen is a
-control-room *mimic panel* of a nuclear thermal rocket (NTP): **tank → turbopump → reactor → nozzle**.
-Every column of knobs is one stage of the engine.
+clean, flat layout: three pages of four columns, and every column is one group of Q-Link controls.
 
-| FLOW: the sound path | CONTROL: phase sync and FM |
+| FLOW: the sound path | CONTROL: phase sync, FM and sub |
 |:--:|:--:|
 | ![FLOW page](docs/images/screen-flow.png) | ![CONTROL page](docs/images/screen-control.png) |
 
@@ -153,5 +152,4 @@ docs/                  documentation and screenshots
 - **Not affiliated** with Akai Professional, inMusic or Supercritical Synthesizers. NTP-16 was inspired by the general idea of a
   many-voice DCO oscillator stack; it uses no firmware, schematics or other third-party code.
 - Full list of licenses and notices: [NOTICE.md](NOTICE.md).
-- The look is a nod to retro control-room mimic panels. "NTP" means nuclear thermal propulsion; there is nothing nuclear in the
-  plugin except the styling.
+- "NTP" in the name is a nod to nuclear thermal propulsion; there is nothing nuclear in the plugin.

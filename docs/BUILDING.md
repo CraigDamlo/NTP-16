@@ -81,10 +81,10 @@ block. WAV files land in `build/test-audio/` so you can listen to them.
 - **Layout:** `ui.json`. Each page is a 4 × 4 grid in reading order (row by row), grouped into Q-Link **columns**. The ENVELOPE
   page's graph is not in `ui.json` (see post-build steps); its area, columns 3 and 4, is left empty there. Use the
   parameter's display name, as in the code. See the SDK's `docs/ui-guide.md`.
-- **Logo:** `make_art.py` draws the logo from `brand/soap-box-rocket-logo-name.png` onto the CONTROL page's nameplate. The logo is
+- **Logo:** `make_art.py` draws the logo from `brand/soap-box-rocket-logo-name.png` onto the CONTROL page's logo plate. The logo is
   not MIT licensed (see `brand/README.md`); forks should replace it. If the file is missing, a text placeholder is drawn.
-- **Artwork and colours:** `art/make_art.py` draws the panel art. It draws only in the free strips around the control cells so
-  nothing covers a knob. The generated PNGs in `assets/` are committed, so ordinary builds do not need Pillow.
+- **Artwork and colours:** `art/make_art.py` draws the flat background art for the three pages: column titles with coloured tabs, thin column rules, the
+  warning strip along the bottom, and the logo plate. Nothing is drawn over a control. The generated PNGs in `assets/` are committed, so ordinary builds do not need Pillow.
   - Switch colour palette (art **and** the knob accent colour in `ui.json`) with one command, then rebuild:
     `python3 art/make_art.py --palette cosmodrome --write-ui && ./build.sh && ./build.sh screens`
   - Palettes: `logo-red` (default), `swatch-night`, `olive`, `mimic`, `cosmodrome`, `uranium`, `hazard`, `balashova-night`, `balashova-paper`, `swatch-paper`. Add your own

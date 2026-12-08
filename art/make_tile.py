@@ -32,7 +32,6 @@ def draw():
     d.text((123 * K, 64 * K), "OSCILLATOR", font=B(13), fill=M.ACCENT, anchor="lm")
     d.text((123 * K, 79 * K), "16 SLOTS · SUB · FM", font=MO(8.2), fill=(0x3a, 0x3d, 0x36), anchor="lm")
     img.paste(M.stripes(136 * K, 6 * K, stripe=int(5 * K)), (122 * K, 98 * K))
-    d.rounded_rectangle([1 * K, 1 * K, W - 1 * K, H - 1 * K], radius=5 * K, outline=M.mix(PLATE_CREAM, (0, 0, 0), 0.45), width=2 * K)
     return img.convert("RGB")
 
 if __name__ == "__main__":
