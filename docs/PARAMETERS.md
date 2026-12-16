@@ -1,6 +1,6 @@
 # Parameter reference
 
-29 parameters. **The order below is permanent**: it is how the MPC saves projects and presets, so new parameters are only
+33 parameters. **The order below is permanent**: it is how the MPC saves projects and presets, so new parameters are only
 ever appended at the end.
 
 | # | Parameter | Page / column | Range | Default | What it does |
@@ -34,6 +34,16 @@ ever appended at the end.
 | 26 | Rel Curve | ENVELOPE 2 | -100 to +100% | +60% | Release shape (same scale) |
 | 27 | Sub Level | CONTROL 2 | 0 to 100% | 0% | Level of the sub oscillator (a sine, one note per voice) |
 | 28 | Sub Octave | CONTROL 2 | -1 Oct, -2 Oct | -1 Oct | How far below the note the sub sits |
+| 29 | Wheel Dest | CONTROL 3 (Controllers) | Off, Pitch, Wave, PWM, Spread, FM Depth, Drive, Sub Level, Width, Volume | Off | What the mod wheel moves |
+| 30 | Wheel Amount | CONTROL 3 | -100 to +100% | 0% | How far, and which way |
+| 31 | Touch Dest | CONTROL 3 | same list | Off | What aftertouch moves |
+| 32 | Touch Amount | CONTROL 3 | -100 to +100% | 0% | How far, and which way |
+
+## Controller details
+
+With depth *d* (Amount, -1 to +1) and controller value *l* (0 to 1), the destination gets: Pitch `12 × d × l` semitones; PWM
+`0.45 × d × l` added to the pulse width; Wave, Spread, FM Depth, Drive, Sub Level and Width `d × l` of the knob's whole range,
+added to its position. Results stay within the knob's range. Volume is multiplied by `1 + 0.5 × (d × l − |d|)`.
 
 ## Wave details
 
@@ -76,4 +86,5 @@ the original 24, as the parameter order is permanent.
 
 ## MIDI
 
-Note on/off with velocity, pitch bend, sustain pedal (CC 64), all notes off. Not implemented: mod wheel, aftertouch, glide.
+Note on/off with velocity, pitch bend, sustain pedal (CC 64), all notes off, mod wheel (CC 1), channel pressure, polyphonic pressure (the highest value applies),
+reset all controllers (CC 121). Not implemented: glide.

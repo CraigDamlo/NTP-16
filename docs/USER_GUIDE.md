@@ -15,7 +15,7 @@ the three screens, playing it, and getting good sounds out of it.
 
 ## 2. Installing
 
-1. Get `ntp-16-1.0.0-mpc.zip` (from the repository's Releases page, or build it: see [BUILDING.md](BUILDING.md)) and unzip it.
+1. Get `ntp-16-1.1.0-mpc.zip` (from the repository's Releases page, or build it: see [BUILDING.md](BUILDING.md)) and unzip it.
 2. Copy the folder **`Soap Box Rocket - VST - NTP-16`** into a folder named exactly **`VST2 Plugins`** at the top level of a
    USB drive, SD card or the MPC's internal drive. Create `VST2 Plugins` if needed. You should end up with:
 
@@ -47,6 +47,7 @@ Play from the pads, a keyboard or the sequencer.
 
 - **Velocity** scales the level (soft notes are quieter, but never silent).
 - **Pitch bend** works with the range set by **Bend** (default 2 semitones).
+- **Mod wheel** and **aftertouch** move whatever you choose in the CONTROLLERS column (see below).
 - **Sustain pedal** (MIDI CC 64) holds notes. **All Notes Off** is supported.
 - **Notes** sets the maximum number of simultaneous notes (1 to 8). When you play more, the oldest note is stolen. Set
   **Notes = 1** for a monophonic instrument.
@@ -68,7 +69,7 @@ column; the four Q-Link knobs of that column then control its parameters. The co
 | 3 | **DETUNE** | Spread, Spread Mode, Drift | Detune and instability across the slots. The row of 16 dots is the 16 oscillator slots |
 | 4 | **OUTPUT** | Volume, Drive, Width, Bend | Output: level, saturation, stereo spread, pitch-bend range |
 
-### CONTROL page: phase sync, FM and sub
+### CONTROL page: phase sync, FM, sub and controllers
 
 ![CONTROL page](images/screen-control.png)
 
@@ -76,7 +77,18 @@ column; the four Q-Link knobs of that column then control its parameters. The co
 |---|---|---|---|
 | 1 | **PHASE SYNC** | Sync Mode, Sync Rate, Sync Skew | Phase sync: when and how the slots' phases are reset |
 | 2 | **AUXILIARY** | FM Depth, FM Ratio, Sub Level, Sub Octave | Frequency modulation, and the sub oscillator |
-| 3 and 4 | Logo plate | none | The Soap Box Rocket logo and model name |
+| 3 | **CONTROLLERS** | Wheel Dest, Wheel Amount, Touch Dest, Touch Amount | What the mod wheel and aftertouch move, and how far |
+| 4 | Logo plate | none | The Soap Box Rocket logo and model name |
+
+**Using the controllers.** Pick a **Dest** (double-tap for the list) and set its **Amount**. The controller's position times the
+Amount is added to the knob's setting; a negative Amount moves it the other way. At 100%, Pitch moves 12 semitones, PWM moves 45
+points, and the others can cover their whole knob. The knob on screen does not move. Both controllers may share a destination:
+their effects add.
+
+**Volume** is different: it only ever turns the sound down. At +100% the level is half with the wheel down and full with it up;
+at -100% it is half with the wheel down and silent with it up.
+
+With polyphonic aftertouch, the hardest-pressed key sets the value for all notes.
 
 ### ENVELOPE page: times, sustain and curves
 
@@ -184,6 +196,7 @@ Flanger*.) Very bright settings with fast rates can click; see the tips below.
 | NTP-16 is not in the plugin list | MPC OS must be 3.10.1 or later. Both **Enable Enhancements** and **External Plugin Support** must be on. The folder must be inside a top-level `VST2 Plugins` folder with its name unchanged. Restart the MPC. Make sure you are looking in a **plugin program** (instrument), not an effect slot |
 | No picture tile under Sounds → Instruments, or tapping it does nothing | The tile is an unofficial, untested feature. Restart the MPC (it indexes at start-up). A tile with no Default preset does nothing when tapped: see [tile/README.md](../tile/README.md). You can always add NTP-16 from the plugin list instead |
 | It does not appear on an MPC Sample | The MPC Sample loads effects only. NTP-16 is an instrument |
+| Wheel or aftertouch does nothing | Set both **Dest** and a non-zero **Amount**, and check the controller sends CC 1 or pressure. This is untested on hardware, so please report it |
 | No sound | Check the track plays the plugin program, **Volume** is not at its minimum, and **Notes** is at least 1 |
 | Crackling or high CPU | Reduce **Voices** and/or **Notes**; avoid FM plus Loop sync at maximum Voices on older 32-bit models |
 | Clicks with Loop sync | Lower **Sync Rate**, increase **Spread** slightly, use **Note** mode, or lower **Drive** |
@@ -195,4 +208,4 @@ Flanger*.) Very bright settings with fast rates can click; see the tips below.
 ## 8. Reporting problems
 
 NTP-16 has not yet been tested on real MPC hardware, so reports are valuable. Please include your MPC model, its OS version,
-the NTP-16 version (1.0.0), the program and parameter values in use, and what happened (crackle, freeze, wrong look).
+the NTP-16 version (1.1.0), the program and parameter values in use, and what happened (crackle, freeze, wrong look).

@@ -113,7 +113,7 @@ def columns(img, normal, wide_tab=False):
     d = ImageDraw.Draw(img)
     for i in range(normal): d.rectangle([PLX[i] + 14, PY0, PLX[i] + PLW - 15, PY0 + 3], fill=tab_colour(i))
     if wide_tab: d.rectangle([PLX[normal] + 14, PY0, 1256, PY0 + 3], fill=tab_colour(normal))
-    areas = 4 if normal == 4 else 3                                  # FLOW has four columns; the other pages end in one wide area
+    areas = 4 if normal >= 3 else 3                                  # FLOW and CONTROL have four columns; ENVELOPE ends in one wide area
     for i in range(areas - 1):
         x = (PLX[i] + PLW + PLX[i + 1]) // 2
         d.line([(x, 44), (x, 598)], fill=mix(BG, CREAM, 0.14), width=1)
@@ -151,25 +151,25 @@ def load_logo():
     logo = Image.fromarray(a.astype("uint8"), "RGBA"); return logo.crop(logo.getbbox())
 
 def logo_plate(img, logo):
-    """The logo on a flat cream plate across columns 3 and 4, with clear space above (header) and below (warning strip)."""
-    PX0, PY_0, PX1, PY_1 = 667, 54, 1256, 592
+    """Logo and name stacked on a flat cream plate in column 4, with clear space above (header) and below (warning strip)."""
+    PX0, PY_0, PX1, PY_1 = 977, 54, 1263, 592
     d = ImageDraw.Draw(img); d.rounded_rectangle([PX0, PY_0, PX1, PY_1], radius=10, fill=PLATE_CREAM)
-    cy = (PY_0 + PY_1) // 2
+    cx = (PX0 + PX1) // 2
     if logo is not None:
-        l = logo.copy(); l.thumbnail((262, 262), Image.LANCZOS); img.alpha_composite(l, (688 + (262 - l.width) // 2, cy - l.height // 2))
+        l = logo.copy(); l.thumbnail((246, 270), Image.LANCZOS); img.alpha_composite(l, (cx - l.width // 2, 86 + (270 - l.height) // 2))
     else:
-        d.text((825, cy), "SOAP BOX\nROCKET", font=BOLD(36), fill=PLATE_INK, anchor="mm", align="center")
-    stencil(img, (1103, cy - 66), "NTP-16", BOLD(66), anchor="mm", fill=PLATE_INK, cut=PLATE_CREAM)
-    d.text((1103, cy + 10), "OSCILLATOR", font=BOLD(25), fill=ACCENT, anchor="mm")
-    d.text((1103, cy + 52), "16 SLOTS · SUB · FM", font=MONO(13), fill=(0x3a, 0x3d, 0x36), anchor="mm")
+        d.text((cx, 221), "SOAP BOX\nROCKET", font=BOLD(36), fill=PLATE_INK, anchor="mm", align="center")
+    stencil(img, (cx, 428), "NTP-16", BOLD(66), anchor="mm", fill=PLATE_INK, cut=PLATE_CREAM)
+    d.text((cx, 494), "OSCILLATOR", font=BOLD(25), fill=ACCENT, anchor="mm")
+    d.text((cx, 536), "16 SLOTS · SUB · FM", font=MONO(13), fill=(0x3a, 0x3d, 0x36), anchor="mm")
 
 def page_flow(out):
     img = base(); columns(img, 4); slots(img, 2, 3); wave_legend(img, 0, 2)
     header(img, ["OSCILLATOR", "STACK", "DETUNE", "OUTPUT"]); bottom_rail(img); img.convert("RGB").save(os.path.join(out, "page_flow.png"))
 
 def page_ctrl(out):
-    img = base(); columns(img, 2); logo_plate(img, load_logo())
-    header(img, ["PHASE SYNC", "AUXILIARY"], span=(2, "NTP-16")); bottom_rail(img); img.convert("RGB").save(os.path.join(out, "page_ctrl.png"))
+    img = base(); columns(img, 3); logo_plate(img, load_logo())
+    header(img, ["PHASE SYNC", "AUXILIARY", "CONTROLLERS"], span=(3, "NTP-16")); bottom_rail(img); img.convert("RGB").save(os.path.join(out, "page_ctrl.png"))
 
 # The Envelope widget (drawn by the MPC) sits inside this rectangle; keep in step with tools/add_envelope.py.
 ENV_BOX = (689, 53, 566, 524)

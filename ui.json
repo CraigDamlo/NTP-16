@@ -86,7 +86,11 @@
           "param": "FM Depth",
           "widget": "knob"
         },
-        "empty",
+        {
+          "param": "Wheel Dest",
+          "widget": "knob",
+          "overlay": "menu"
+        },
         "empty",
         {
           "param": "Sync Rate",
@@ -96,7 +100,11 @@
           "param": "FM Ratio",
           "widget": "knob"
         },
-        "empty",
+        {
+          "param": "Wheel Amount",
+          "widget": "knob",
+          "polarity": "bipolar"
+        },
         "empty",
         {
           "param": "Sync Skew",
@@ -106,14 +114,22 @@
           "param": "Sub Level",
           "widget": "knob"
         },
-        "empty",
+        {
+          "param": "Touch Dest",
+          "widget": "knob",
+          "overlay": "menu"
+        },
         "empty",
         "empty",
         {
           "param": "Sub Octave",
           "widget": "switch"
         },
-        "empty",
+        {
+          "param": "Touch Amount",
+          "widget": "knob",
+          "polarity": "bipolar"
+        },
         "empty"
       ]
     },

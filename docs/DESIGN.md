@@ -57,8 +57,8 @@ Per slot *k*, the frequency ratio is `2^((layoutOffset + cents/100) / 12)` where
 - `drift_k` is a slow random walk: every 0.4 s each slot picks a new random target in [−1, 1], and the value glides to it
   with a ~0.35 s time constant. Drift is shared by all notes, which keeps it cheap.
 
-The ratios, pan weights and gains are recomputed once per host block (16 `exp2`, 16 `cos`/`sin`), and each voice's
-phase increments are refreshed every 32 samples so pitch bend stays smooth.
+The ratios are recomputed once per host block (16 `exp2`) and again if a controller moves Spread within it; pan weights and
+gains only when Width or Voices change. Each voice's phase increments are refreshed every 32 samples so pitch bend stays smooth.
 
 ### Level and stereo
 
@@ -85,6 +85,16 @@ A sine modulator per note runs at `noteFrequency × FM Ratio`. Every slot's phas
 - One envelope per note (see below), with shared settings, applied after the slots are summed.
 - Velocity maps to level `0.25 + 0.75 × velocity/127`.
 - Master: `tanh(x × (1 + 4 × Drive)) × 1/(1 + 0.8 × Drive) × Volume`, with Volume smoothed over 10 ms.
+
+## Controllers
+
+`src/modulation.h`. Each source (wheel, pressure) has a depth and a value, and adds into one `Mods` block. Every 32 samples (or
+less, at a MIDI event) the engine smooths the controller values (10 ms), adds the `Mods` to the knob positions, renders the
+voices and then applies the master stage to that chunk, ramping Drive and the tremolo gain from the previous chunk's values.
+Scalings are listed in [PARAMETERS.md](PARAMETERS.md#controller-details).
+
+`tests/mod_test.cpp` checks the scalings, then plays each destination through the real engine and compares it with the same note
+made by turning that destination's own knob (Volume is checked by level).
 
 ## Sub oscillator
 

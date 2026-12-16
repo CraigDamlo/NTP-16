@@ -6,7 +6,7 @@ Stack up to 16 band-limited oscillators per note, each morphing through sine, tr
 drift them, snap their phases together with sync, add FM and shape it all with a per-note envelope. The touch screen is a
 clean, flat layout: three pages of four columns, and every column is one group of Q-Link controls.
 
-| FLOW: the sound path | CONTROL: phase sync, FM and sub |
+| FLOW: the sound path | CONTROL: phase sync, FM, sub and controllers |
 |:--:|:--:|
 | ![FLOW page](docs/images/screen-flow.png) | ![CONTROL page](docs/images/screen-control.png) |
 
@@ -34,8 +34,10 @@ clean, flat layout: three pages of four columns, and every column is one group o
 - **Sub oscillator:** a pure sine one or two octaves below the note. It follows the note, Coarse, Fine and pitch bend, but ignores
   Spread, Drift, FM and Width, so it stays steady and centred under the stack and keeps the low end solid.
 - Velocity sensitivity, pitch bend (range selectable), sustain pedal.
+- **Mod wheel and aftertouch:** each moves one of nine destinations (pitch, wave, PWM, spread, FM depth, drive, sub level, width
+  or volume) by an amount from -100% to +100%.
 - **Up to 8 notes** at once (oldest note stolen), stereo **Width** across the slots, **Drive** (tanh saturation).
-- **9 factory programs**, 29 parameters on three touch-screen pages mapped to the Q-Link knobs.
+- **9 factory programs**, 33 parameters on three touch-screen pages mapped to the Q-Link knobs.
 - **A picture tile in the Sounds browser** (Sounds → Instruments), 270 × 110 px with the Soap Box Rocket logo. Community-documented
   mechanism, **untested here**: see [tile/README.md](tile/README.md).
 - Runs on **32-bit and 64-bit MPCs** (MPC X, X SE, Live, Live II, One, One+, Key 61/37, Force, Live III, XL). Instrument
@@ -45,7 +47,7 @@ clean, flat layout: three pages of four columns, and every column is one group o
 
 You need **MPC OS 3.10.1 or later**.
 
-1. Download `ntp-16-1.0.0-mpc.zip` from the [Releases](../../releases) page (or [build it yourself](docs/BUILDING.md)) and unzip it.
+1. Download `ntp-16-1.1.0-mpc.zip` from the [Releases](../../releases) page (or [build it yourself](docs/BUILDING.md)) and unzip it.
 2. Copy the folder **`Soap Box Rocket - VST - NTP-16`** into a folder named exactly **`VST2 Plugins`** at the top level of a
    USB drive, SD card or the MPC's internal drive. Create `VST2 Plugins` if it does not exist.
 3. On the MPC open **Preferences → Enhancements (Beta)** and turn on **Enable Enhancements** and **External Plugin Support**.
@@ -87,6 +89,7 @@ see [docs/BUILDING.md](docs/BUILDING.md).
 | [docs/PARAMETERS.md](docs/PARAMETERS.md) | Every parameter: range, default, where it lives, what it does |
 | [docs/DESIGN.md](docs/DESIGN.md) | How the engine works, CPU measurements, test results |
 | [docs/BUILDING.md](docs/BUILDING.md) | Building from source, tests, regenerating art and screenshots, network install |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | What is planned next (1.2 LFOs), design notes, how to resume |
 | [CHANGELOG.md](CHANGELOG.md) | Version history |
 | [NOTICE.md](NOTICE.md), [brand/README.md](brand/README.md) | Licenses, the logo carve-out, third-party notices |
 
@@ -97,7 +100,7 @@ Needs `git`, `python3` and an internet connection for the first run (the build f
 
 ```bash
 ./build.sh          # build for 32-bit and 64-bit MPCs, run the host-simulator checks, package dist/*.zip
-./build.sh test     # envelope timing/shape checks + native audio harness: DC, peak and CPU (needs g++)
+./build.sh test     # envelope, wave, sub and controller checks + native audio harness: DC, peak and CPU (needs g++)
 ```
 
 Details in [docs/BUILDING.md](docs/BUILDING.md).
@@ -107,6 +110,7 @@ Details in [docs/BUILDING.md](docs/BUILDING.md).
 ```
 src/NTP16.cpp          the plugin: engine, parameters, factory programs
 src/shaped_env.h       the ADSR envelope with per-stage curves
+src/modulation.h       controller destinations and scalings
 ui.json                touch-screen layout (three pages, column Q-Link groups)
 plugin.json            plugin metadata for the MPC
 assets/                panel artwork (generated PNGs, committed so a build needs no Pillow)
@@ -117,6 +121,7 @@ tools/patch_skin.py    post-build fix-up for light palettes (switch caption colo
 tools/add_envelope.py  post-build step that adds the MPC's Envelope widget to the ENVELOPE page
 tile/                  the Sounds-browser tile (soundsmode.png); drop a 0000-Default.xpl here to make it tappable
 tests/env_test.cpp     numerical checks for the envelope (stage timing, curves, retrigger)
+tests/mod_test.cpp     mod wheel and aftertouch checks through the engine
 tests/dsp_test.cpp     native offline audio test harness
 build.sh               build / test / package helper
 docs/                  documentation and screenshots
@@ -140,7 +145,8 @@ docs/                  documentation and screenshots
   harmonics for saw, 50 dB for triangle and 80 dB for sine.
 - **The Wave readout width is unverified on the MPC.** Between stops it reads like "Saw>Pls 40"; it fits the label in my
   measurements, but the MPC's font may differ.
-- Not implemented: mod wheel, aftertouch, glide / portamento, an effects section.
+- **Mod wheel and aftertouch are untested on hardware:** the tests send the MIDI messages directly to the plugin.
+- Not implemented: LFOs, glide / portamento, an effects section.
 
 ## Credits and legal
 

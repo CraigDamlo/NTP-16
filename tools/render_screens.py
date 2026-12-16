@@ -35,7 +35,8 @@ D = {0: ((-6 + 40) / 46, "-6.0 dB", None), 1: ((8 - 1) / 15, "8", None), 2: (0, 
      18: (0, "0%", None), 19: (lg(1, .25, 8), "1.0x", None), 20: (lg(5, 1, 5000), "5 ms", None), 21: (lg(300, 1, 5000), "300 ms", None),
      22: (.8, "80%", None), 23: (lg(250, 1, 5000), "250 ms", None),
      24: ((30 + 100) / 200, "30%", None), 25: ((60 + 100) / 200, "60%", None), 26: ((60 + 100) / 200, "60%", None),
-     27: (0, "0%", None), 28: (0, "-1 Oct", 0)}
+     27: (0, "0%", None), 28: (0, "-1 Oct", 0),
+     29: (0, "Off", None), 30: (.5, "0%", None), 31: (0, "Off", None), 32: (.5, "0%", None)}
 
 def text(d, box, s, style):
     x, y, w, h = box; f = F(style["font"]["height"]); col = rgba(style["colour"]); j = style["justification"]

@@ -14,6 +14,9 @@
 //   -> slots panned across the stereo field (Width) + sub sine -> shaped ADSR * velocity
 //   -> sum of notes -> Drive (tanh) -> Volume -> out
 //
+// Controllers: Mod Wheel (CC 1) and aftertouch (channel or polyphonic) each move one destination (modulation.h).
+// Effective values are worked out once per 32-sample chunk; the master stage ramps across each chunk.
+//
 // CPU: total oscillators = Voices x Notes. Default 8 x 4 = 32. Maximum is 16 x 8 = 128.
 //
 // Parameter order below is PERMANENT once projects exist: append only.
@@ -23,6 +26,7 @@
 #include "dsp/oscillator.h"
 #include "shaped_env.h"
 #include "wave_shapes.h"
+#include "modulation.h"
 #include "dsp/smoother.h"
 #include "dsp/voice.h"
 #include "dsp/noise.h"
@@ -43,6 +47,7 @@ public:
         kAttack, kDecay, kSustain, kRelease,
         kAtkCurve, kDecCurve, kRelCurve,
         kSubLevel, kSubOct,
+        kWheelDest, kWheelAmt, kTouchDest, kTouchAmt,
         kNumParams
     };
 
@@ -54,7 +59,7 @@ public:
         info.name         = "NTP-16";
         info.vendor       = "Soap Box Rocket";   // must match plugin.json "manufacturer"
         info.uniqueId     = MPC_FOURCC(kUid[0], kUid[1], kUid[2], kUid[3]);
-        info.version      = 1000;
+        info.version      = 1100;
         info.isInstrument = true;
         info.numInputs    = 0;
         info.numOutputs   = 2;
@@ -97,6 +102,12 @@ public:
         // Appended after the envelope curves: a sub oscillator. One sine per note, one or two octaves below the note.
         addParam(floatParam ("sublevel", "Sub Level",   0.0f, 100.0f, 0.0f, "%", 0));
         addParam(choiceParam("suboct",   "Sub Octave",  {"-1 Oct", "-2 Oct"}, 0));
+        // Appended in 1.1: controllers. The destination order matches ntp::Dest.
+        const std::vector<std::string> dests = {"Off", "Pitch", "Wave", "PWM", "Spread", "FM Depth", "Drive", "Sub Level", "Width", "Volume"};
+        addParam(choiceParam("wheeldest", "Wheel Dest",   dests, 0));
+        addParam(floatParam ("wheelamt",  "Wheel Amount", -100.0f, 100.0f, 0.0f, "%", 0));
+        addParam(choiceParam("touchdest", "Touch Dest",   dests, 0));
+        addParam(floatParam ("touchamt",  "Touch Amount", -100.0f, 100.0f, 0.0f, "%", 0));
 
         if (numParams() != kNumParams) mpc::log("NTP-16: parameter count mismatch (%d vs %d)", numParams(), (int)kNumParams);
 
@@ -157,6 +168,8 @@ public:
         for (auto& v : voices_) { v.env.setSampleRate(sampleRate); v.mod.setSampleRate(sampleRate); }
         vol_.setTime(10.0f, sampleRate);
         vol_.snap(dbToGain(get(kVolume)));
+        resetControllers();
+        masterPrimed_ = false;
     }
 
     void reset() override
@@ -164,6 +177,8 @@ public:
         for (auto& v : voices_) { v.env.reset(); v.note = -1; v.syncPhase = 0.0f; }
         alloc_.reset();
         vol_.snap(dbToGain(get(kVolume)));
+        resetControllers();
+        masterPrimed_ = false;
     }
 
     // ----- audio ------------------------------------------------------------
@@ -179,18 +194,6 @@ public:
             handleMidi(ev);
         }
         render(ctx, pos, ctx.numFrames);
-
-        // Master: drive (tanh), compensation, volume.
-        float* L = ctx.outputs[0];
-        float* R = ctx.numOutputs > 1 ? ctx.outputs[1] : ctx.outputs[0];
-        const float dg = 1.0f + s_.drive * 4.0f;
-        const float comp = 1.0f / (1.0f + s_.drive * 0.8f);
-        for (int i = 0; i < ctx.numFrames; ++i)
-        {
-            const float g = vol_.process();
-            L[i] = fastTanh(L[i] * dg) * comp * g;
-            if (R != L) R[i] = fastTanh(R[i] * dg) * comp * g;
-        }
     }
 
 private:
@@ -217,7 +220,102 @@ private:
         ntp::WaveMap wave{2, 3, 0.0f}; float gA = 1.0f, gB = 1.0f;
         float coarse = 0, fine = 0, pw = 0.5f, spread = 0, drift = 0, drive = 0, width = 0;
         float syncRate = 1, syncSkew = 0, fmDepth = 0, fmRatio = 1, subLevel = 0, subMul = 0.5f;
-    } s_{};
+        float pitchMod = 0, gain = 1;
+    } s_{};                                  // effective values: knobs plus controllers, per chunk
+
+    // The knob positions that controllers can move (0..1, pulse width as a fraction).
+    struct Knobs { float wave = 0, pw = 0.5f, spread = 0, fm = 0, drive = 0, sub = 0, width = 0; } k_{};
+
+    static float unit(float x) { return std::fmin(1.0f, std::fmax(0.0f, x)); }
+
+    void resetControllers()
+    {
+        wheel_ = chanPressure_ = wheelNow_ = touchNow_ = 0.0f;
+        for (float& x : polyPressure_) x = 0.0f;
+    }
+
+    void clearPressure()
+    {
+        chanPressure_ = 0.0f;
+        for (float& x : polyPressure_) x = 0.0f;
+    }
+
+    // Smooth the controllers, add them to the knobs and redo whatever depends on the result.
+    void applyModulation(int n)
+    {
+        float touch = chanPressure_;
+        for (float x : polyPressure_) touch = std::fmax(touch, x);
+        const float c = 1.0f - std::exp(-(float)n / (0.010f * sr_));       // 10 ms
+        auto glide = [c](float& now, float target) { now += (target - now) * c; if (std::fabs(target - now) < 1.0e-4f) now = target; };
+        glide(wheelNow_, wheel_);
+        glide(touchNow_, touch);
+
+        ntp::Mods m;
+        ntp::addMod(m, getInt(kWheelDest), get(kWheelAmt) * 0.01f, wheelNow_);
+        ntp::addMod(m, getInt(kTouchDest), get(kTouchAmt) * 0.01f, touchNow_);
+
+        s_.pitchMod = m.pitch;
+        s_.gain     = m.gain;
+        s_.pw       = std::fmin(0.95f, std::fmax(0.05f, k_.pw + m.pwm));
+        s_.fmDepth  = unit(k_.fm + m.fm);
+        s_.drive    = unit(k_.drive + m.drive);
+        s_.subLevel = unit(k_.sub + m.sub);
+        s_.wave     = ntp::mapWave(unit(k_.wave + m.wave));
+        s_.gA       = ntp::shapeGain(s_.wave.a, s_.pw);
+        s_.gB       = ntp::shapeGain(s_.wave.b, s_.pw);
+        s_.spread   = unit(k_.spread + m.spread);
+        s_.width    = unit(k_.width + m.width);
+        if (s_.spread != lastSpread_) updateSlotPitch();
+        if (s_.width != lastWidth_ || s_.nSlots != lastSlots_) updateSlotPan();
+    }
+
+    // Per-slot pitch ratio (16 exp2): once per block for drift, and again only if Spread is moved within it.
+    void updateSlotPitch()
+    {
+        const int n = s_.nSlots;
+        for (int k = 0; k < kSlots; ++k)
+        {
+            const float u = (s_.spreadMode == 1) ? rand_[k] : (n > 1 ? ((float)k / (float)(n - 1)) * 2.0f - 1.0f : 0.0f);
+            const float cents = u * s_.spread * 40.0f + drift_[k] * s_.drift * 20.0f;
+            const float semis = (float)layoutSemis(s_.layout, k, s_.octaves) + cents * 0.01f;
+            ratio_[k] = std::exp2(semis * (1.0f / 12.0f));
+        }
+        lastSpread_ = s_.spread;
+    }
+
+    // Per-slot level and stereo position: only when Width or the slot count changes.
+    void updateSlotPan()
+    {
+        const int n = s_.nSlots;
+        const float slotGain = 0.5f / std::sqrt((float)n);
+        for (int k = 0; k < kSlots; ++k)
+        {
+            // Alternate slots left/right, outermost last; width 0 = all centre.
+            const float side = (k & 1) ? 1.0f : -1.0f;
+            const float mag = n > 1 ? (float)((k >> 1) + 1) / (float)((n + 1) >> 1) : 0.0f;
+            float gl, gr; equalPowerPan(side * mag * s_.width, gl, gr);
+            wl_[k] = gl * 1.41421356f * slotGain;
+            wr_[k] = gr * 1.41421356f * slotGain;
+        }
+        lastWidth_ = s_.width; lastSlots_ = n;
+    }
+
+    // Master: drive (tanh), compensation, volume, tremolo. Drive and tremolo ramp from the previous chunk's values.
+    void applyMaster(float* L, float* R, int n)
+    {
+        const float dg = 1.0f + s_.drive * 4.0f, comp = 1.0f / (1.0f + s_.drive * 0.8f), trem = s_.gain;
+        if (!masterPrimed_) { dg_ = dg; comp_ = comp; trem_ = trem; masterPrimed_ = true; }
+        const float inv = 1.0f / (float)n;
+        const float ddg = (dg - dg_) * inv, dcomp = (comp - comp_) * inv, dtrem = (trem - trem_) * inv;
+        for (int i = 0; i < n; ++i)
+        {
+            dg_ += ddg; comp_ += dcomp; trem_ += dtrem;
+            const float g = vol_.process() * trem_;
+            L[i] = fastTanh(L[i] * dg_) * comp_ * g;
+            if (R != L) R[i] = fastTanh(R[i] * dg_) * comp_ * g;
+        }
+        dg_ = dg; comp_ = comp; trem_ = trem;
+    }
 
     static int layoutSemis(int layout, int k, int octaves)
     {
@@ -235,22 +333,20 @@ private:
         s_.notes    = getInt(kNotes);
         s_.coarse   = (float)getInt(kCoarse);
         s_.fine     = get(kFine);
-        s_.pw       = get(kPwm) * 0.01f;
-        s_.spread   = get(kSpread) * 0.01f;
+        k_.pw       = get(kPwm) * 0.01f;
+        k_.spread   = get(kSpread) * 0.01f;
         s_.spreadMode = getInt(kSpreadMode);
         s_.drift    = get(kDrift) * 0.01f;
-        s_.drive    = get(kDrive) * 0.01f;
-        s_.width    = get(kWidth) * 0.01f;
+        k_.drive    = get(kDrive) * 0.01f;
+        k_.width    = get(kWidth) * 0.01f;
         s_.syncMode = getInt(kSyncMode);
         s_.syncRate = get(kSyncRate);
         s_.syncSkew = get(kSyncSkew) * 0.01f;
-        s_.fmDepth  = get(kFmDepth) * 0.01f;
+        k_.fm       = get(kFmDepth) * 0.01f;
         s_.fmRatio  = get(kFmRatio);
-        s_.subLevel = get(kSubLevel) * 0.01f;
+        k_.sub      = get(kSubLevel) * 0.01f;
         s_.subMul   = getInt(kSubOct) == 0 ? 0.5f : 0.25f;                  // -1 or -2 octaves
-        s_.wave     = ntp::mapWave(get(kWave) * 0.01f);
-        s_.gA       = ntp::shapeGain(s_.wave.a, s_.pw);
-        s_.gB       = ntp::shapeGain(s_.wave.b, s_.pw);
+        k_.wave     = get(kWave) * 0.01f;
         alloc_.setBendRange((float)getInt(kBend));
         vol_.setTarget(dbToGain(get(kVolume)));
 
@@ -269,22 +365,7 @@ private:
         const float dc = 1.0f - std::exp(-dt / 0.35f);
         for (int k = 0; k < kSlots; ++k) drift_[k] += (driftTarget_[k] - drift_[k]) * dc;
 
-        // Per-slot pitch ratio, level and stereo position (control rate: 16 exp2/cos/sin per block).
-        const int n = s_.nSlots;
-        const float slotGain = 0.5f / std::sqrt((float)n);
-        for (int k = 0; k < kSlots; ++k)
-        {
-            const float u = (s_.spreadMode == 1) ? rand_[k] : (n > 1 ? ((float)k / (float)(n - 1)) * 2.0f - 1.0f : 0.0f);
-            const float cents = u * s_.spread * 40.0f + drift_[k] * s_.drift * 20.0f;
-            const float semis = (float)layoutSemis(s_.layout, k, s_.octaves) + cents * 0.01f;
-            ratio_[k] = std::exp2(semis * (1.0f / 12.0f));
-            // Alternate slots left/right, outermost last; width 0 = all centre.
-            const float side = (k & 1) ? 1.0f : -1.0f;
-            const float mag = n > 1 ? (float)((k >> 1) + 1) / (float)((n + 1) >> 1) : 0.0f;
-            float gl, gr; equalPowerPan(side * mag * s_.width, gl, gr);
-            wl_[k] = gl * 1.41421356f * slotGain;
-            wr_[k] = gr * 1.41421356f * slotGain;
-        }
+        lastSpread_ = -1.0f;                                                 // drift moved: redo the slot pitches
     }
 
     void resetPhases(Voice& v)
@@ -314,19 +395,39 @@ private:
             else resetPhases(v);
             v.env.reset();
             v.env.noteOn();
+            polyPressure_[ev.note() & 127] = 0.0f;
         }
         else if (ev.isNoteOff())
         {
+            polyPressure_[ev.note() & 127] = 0.0f;
             const int vi = alloc_.noteOff(ev.note());
             if (vi >= 0) voices_[vi].env.noteOff();
         }
         else if (ev.isAllNotesOff())
         {
+            clearPressure();
             alloc_.allNotesOff([this](int vi) { voices_[vi].env.noteOff(); });
         }
         else if (ev.isController() && ev.controller() == 64)
         {
             alloc_.setSustain(ev.controllerValue() >= 64, [this](int vi) { voices_[vi].env.noteOff(); });
+        }
+        else if (ev.isController() && ev.controller() == 1)
+        {
+            wheel_ = (float)ev.controllerValue() / 127.0f;
+        }
+        else if (ev.isController() && ev.controller() == 121)           // Reset All Controllers
+        {
+            wheel_ = 0.0f;
+            clearPressure();
+        }
+        else if (ev.isAftertouch())                                     // channel pressure
+        {
+            chanPressure_ = (float)ev.data[1] / 127.0f;
+        }
+        else if (ev.status() == 0xA0)                                   // polyphonic pressure
+        {
+            polyPressure_[ev.data[1] & 127] = (float)ev.data[2] / 127.0f;
         }
         else if (ev.isPitchBend())
         {
@@ -341,6 +442,7 @@ private:
         while (from < to)
         {
             const int n = (to - from) < kChunk ? (to - from) : kChunk;
+            applyModulation(n);
             for (int vi = 0; vi < kNumVoices; ++vi)
             {
                 Voice& v = voices_[vi];
@@ -348,13 +450,14 @@ private:
                 renderVoice(v, L + from, R + from, n, L != R);
                 if (!v.env.isActive()) alloc_.voiceFinished(vi);
             }
+            applyMaster(L + from, R + from, n);
             from += n;
         }
     }
 
     void renderVoice(Voice& v, float* outL, float* outR, int n, bool stereo)
     {
-        const float hz = alloc_.noteToHz((float)v.note + s_.coarse + s_.fine * 0.01f);
+        const float hz = alloc_.noteToHz((float)v.note + s_.coarse + s_.fine * 0.01f + s_.pitchMod);
         const float baseInc = hz / sr_;
         const int slots = s_.nSlots;
         for (int k = 0; k < slots; ++k) v.inc[k] = std::fmin(baseInc * ratio_[k], 0.45f);
@@ -412,6 +515,12 @@ private:
     float ratio_[kSlots] = {1}, wl_[kSlots] = {1}, wr_[kSlots] = {1};
     float rand_[kSlots] = {0}, drift_[kSlots] = {0}, driftTarget_[kSlots] = {0};
     float driftTimer_ = 0.0f;
+    float lastSpread_ = -1.0f, lastWidth_ = -1.0f;
+    int lastSlots_ = 0;
+    float wheel_ = 0.0f, chanPressure_ = 0.0f, polyPressure_[128] = {0};      // as received, 0..1
+    float wheelNow_ = 0.0f, touchNow_ = 0.0f;                                 // smoothed
+    float dg_ = 1.0f, comp_ = 1.0f, trem_ = 1.0f;                             // master stage, end of the last chunk
+    bool masterPrimed_ = false;
 };
 
 MPC_PLUGIN_ENTRY(NTP16)
