@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.2 (2026-12-17)
+
+- LFO Shape buttons show waveform pictures (sine, triangle, saw, square) instead of text
+- Known: untested on hardware
+
 ## 1.2.1 (2026-12-16)
 
 Rebuilt with MPC Plugin SDK 1.2 for the MPC OS 3.11 update. No changes to sound or parameters.

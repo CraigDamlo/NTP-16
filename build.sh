@@ -40,6 +40,7 @@ case "$cmd" in
     setup_sdk; stage
     (cd "$SDK" && python3 tools/build.py "plugins/$NAME")
     python3 tools/patch_skin.py ui.json "$SDK/plugins/$NAME/build/$FOLDER/Plugin Skins"
+    python3 tools/wave_icons.py "$SDK/plugins/$NAME/build/$FOLDER/Plugin Skins"
     if [ -z "${NO_ENVELOPE_WIDGET:-}" ]; then
       python3 tools/add_envelope.py --skin "$SDK/plugins/$NAME/build/$FOLDER/Plugin Skins" --params "$SDK/plugins/$NAME/build/params.json" --style art/envelope_style.json
     else
