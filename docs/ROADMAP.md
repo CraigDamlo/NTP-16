@@ -2,7 +2,7 @@
 
 Written so that any working session can pick the project up from this file, without the earlier conversation.
 
-## Where things stand: 1.2.0
+## Where things stand: 1.2.1
 
 What is in the repository today, built and verified (SDK simulator 19 of 19, SDK validator, envelope / wave / sub / controller / LFO tests):
 16-slot oscillator stack with four wave shapes on one Wave knob, sub oscillator, per-note ADSR with per-stage curves, phase sync, FM,
@@ -10,7 +10,7 @@ mod wheel and aftertouch, four LFOs with tempo sync, four touch-screen pages (FL
 warning strip, Soap Box Rocket logo plate, Sounds-browser tile.
 50 parameters (indices 0 to 49). **Untested on MPC hardware.** Parameter order is permanent: new parameters are only ever appended.
 
-Shipped: 1.0.0, 1.1.0 (mod wheel and aftertouch), 1.2.0 (LFOs). Details in `CHANGELOG.md`.
+Shipped: 1.0.0, 1.1.0 (mod wheel and aftertouch), 1.2.0 (LFOs), 1.2.1 (rebuilt on SDK 1.2). Details in `CHANGELOG.md`.
 
 ## Next
 

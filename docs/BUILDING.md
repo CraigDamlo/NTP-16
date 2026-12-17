@@ -22,7 +22,7 @@ native test build, runs the SDK host simulator, and packages everything. Outputs
 ```
 build/Soap Box Rocket - VST - NTP-16/    the folder to copy to the MPC
 build/host-sim-test.wav                  3 seconds rendered by the host simulator
-dist/ntp-16-1.2.0-mpc.zip                the release zip (includes INSTALL.txt)
+dist/ntp-16-1.2.1-mpc.zip                the release zip (includes INSTALL.txt)
 ```
 
 The simulator ends with `Result: PASS (19 passed, 0 warnings, 0 failures)`. Fix every failure before putting anything on an

@@ -65,7 +65,7 @@ public:
         info.name         = "NTP-16";
         info.vendor       = "Soap Box Rocket";   // must match plugin.json "manufacturer"
         info.uniqueId     = MPC_FOURCC(kUid[0], kUid[1], kUid[2], kUid[3]);
-        info.version      = 1200;
+        info.version      = 1210;
         info.isInstrument = true;
         info.numInputs    = 0;
         info.numOutputs   = 2;

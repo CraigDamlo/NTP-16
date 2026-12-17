@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.1 (2026-12-16)
+
+Rebuilt with MPC Plugin SDK 1.2 for the MPC OS 3.11 update. No changes to sound or parameters.
+
+- Newer touch-screen skin: larger switch buttons; clears the 1.2 validator's warnings about blank switch captions, captions blocking taps and small controls
+- Known: untested on hardware
+
 ## 1.2.0 (2026-12-16)
 
 LFOs.

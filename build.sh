@@ -15,7 +15,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 SDK_URL="https://github.com/inmusic-software/mpc-plugin-builder-sdk.git"
-SDK_REF="c2a720c87dd68cec2d95fe0382099f9b279c3707"     # SDK commit this project was built and tested against
+SDK_REF="0e1866d2bb7d7527b4a1bde532aa754516bd0544"     # SDK commit this project was built and tested against
 SDK=".sdk"; NAME="NTP-16"; FOLDER="Soap Box Rocket - VST - NTP-16"
 
 setup_sdk() {
