@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.2.0 (2026-12-16)
+
+LFOs.
+
+- Four LFOs, shared by all notes, each with Dest, Shape (Sine, Tri, Saw, Sqr), Speed (0.05 to 20 Hz) and a bipolar Depth, on a new **LFO** page
+- **LFO Mode** (CONTROL page, PHASE SYNC column): Free, Note (restart on each note), Sync (tempo) and S+N (tempo with restart)
+- In the tempo modes Speed picks 4 bar, 2 bar, 1 bar, 1/2, 1/4, 1/8, 1/16 or 1/32 from the host tempo (120 if none is reported). Only the rate follows: the phase is not locked to the song position
+- New controller destination **LFO Depth** for Wheel Dest and Touch Dest (0 to 2 times; the result never exceeds 100%)
+- 17 new parameters, appended at 33 to 49 (50 in total). All LFOs are Off by default: the 13 audio-harness renders are bit-identical to 1.1.0
+- Factory programs: vibrato on Pewee Lead, Spread breathing on Rover Pad, slow Wave drift on Glass Choir
+- 1.1.0 projects load their Wheel Dest and Touch Dest unchanged. Recorded automation of those two parameters, if any, may land on a neighbouring destination
+- New test: `tests/lfo_test.cpp`; shared test rig in `tests/rig.h`
+- Known: untested on hardware, including whether the MPC reports its tempo and redraws the Speed readouts when LFO Mode changes. A preset saved by 1.0 or 1.1 has no LFO settings, so loading it leaves the current LFO settings in place
+
 ## 1.1.0 (2026-12-16)
 
 Mod Wheel and Aftertouch.

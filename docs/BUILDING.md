@@ -22,7 +22,7 @@ native test build, runs the SDK host simulator, and packages everything. Outputs
 ```
 build/Soap Box Rocket - VST - NTP-16/    the folder to copy to the MPC
 build/host-sim-test.wav                  3 seconds rendered by the host simulator
-dist/ntp-16-1.1.0-mpc.zip                the release zip (includes INSTALL.txt)
+dist/ntp-16-1.2.0-mpc.zip                the release zip (includes INSTALL.txt)
 ```
 
 The simulator ends with `Result: PASS (19 passed, 0 warnings, 0 failures)`. Fix every failure before putting anything on an
@@ -83,7 +83,7 @@ block. WAV files land in `build/test-audio/` so you can listen to them.
   parameter's display name, as in the code. See the SDK's `docs/ui-guide.md`.
 - **Logo:** `make_art.py` draws the logo from `brand/soap-box-rocket-logo-name.png` onto the CONTROL page's logo plate. The logo is
   not MIT licensed (see `brand/README.md`); forks should replace it. If the file is missing, a text placeholder is drawn.
-- **Artwork and colours:** `art/make_art.py` draws the flat background art for the three pages: column titles with coloured tabs, thin column rules, the
+- **Artwork and colours:** `art/make_art.py` draws the flat background art for the four pages: column titles with coloured tabs, thin column rules, the
   warning strip along the bottom, and the logo plate. Nothing is drawn over a control. The generated PNGs in `assets/` are committed, so ordinary builds do not need Pillow.
   - Switch colour palette (art **and** the knob accent colour in `ui.json`) with one command, then rebuild:
     `python3 art/make_art.py --palette cosmodrome --write-ui && ./build.sh && ./build.sh screens`

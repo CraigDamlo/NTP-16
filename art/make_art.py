@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """NTP-16 touch-screen art: a clean, flat layout.
 
-Three pages (FLOW, CONTROL, ENVELOPE), four columns each; every column is one Q-Link group. The look is flat on purpose:
+Four pages (FLOW, CONTROL, ENVELOPE, LFO), four columns each; every column is one Q-Link group. The look is flat on purpose:
 a dark ground, thin column lines, a coloured tab and title per column, and a warning strip along the bottom edge.
 
     python3 art/make_art.py                                 # regenerate assets/page_*.png in the current palette
@@ -195,8 +195,12 @@ def page_env(out):
     d.text((1250, 588), "TIME →", font=MONO(11), fill=WMUTED, anchor="rm")
     header(img, ["ENVELOPE", "CURVES"], span=(2, "ENVELOPE GRAPH")); bottom_rail(img); img.convert("RGB").save(os.path.join(out, "page_env.png"))
 
+def page_lfo(out):
+    img = base(); columns(img, 4)
+    header(img, ["LFO 1", "LFO 2", "LFO 3", "LFO 4"]); bottom_rail(img); img.convert("RGB").save(os.path.join(out, "page_lfo.png"))
+
 def render(key, out):
-    set_palette(key); os.makedirs(out, exist_ok=True); page_flow(out); page_ctrl(out); page_env(out)
+    set_palette(key); os.makedirs(out, exist_ok=True); page_flow(out); page_ctrl(out); page_env(out); page_lfo(out)
 
 def envelope_style(key):
     """Colours for the MPC's Envelope widget (tools/add_envelope.py), ARGB hex."""
@@ -221,5 +225,5 @@ if __name__ == "__main__":
     if a.list:
         for k, v in PALETTES.items(): print("%-11s %s" % (k, v[0]))
     else:
-        render(a.palette, a.out); print("wrote page_flow.png, page_ctrl.png, page_env.png (palette: %s)" % a.palette)
+        render(a.palette, a.out); print("wrote page_flow.png, page_ctrl.png, page_env.png, page_lfo.png (palette: %s)" % a.palette)
         if a.write_ui: write_ui(a.palette, os.path.join(HERE, "..", "ui.json")); print("updated ui.json")

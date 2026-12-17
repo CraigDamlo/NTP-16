@@ -2,50 +2,7 @@
 //
 // Method for the engine checks: send the controller, let the smoothing settle with no note held, then play. The result
 // must equal the same note with the destination's own knob set to the equivalent value.
-#include "../src/NTP16.cpp"
-#include <cstdio>
-
-static int failures = 0;
-#define CHECK(cond, ...) do { if (!(cond)) { ++failures; std::printf("FAIL  "); std::printf(__VA_ARGS__); std::printf("\n"); } } while (0)
-using P = NTP16;
-typedef std::vector<std::pair<int, float>> Prm;
-typedef std::vector<float> Buf;
-
-struct Rig
-{
-    P* p = new P();
-    Buf bl = Buf(128), br = Buf(128);
-    explicit Rig(const Prm& prm = {})
-    {
-        for (int i = 0; i < p->numParams(); ++i) p->set(i, p->param(i).def);
-        for (auto& o : prm) p->set(o.first, o.second);
-        p->internalSetSampleRate(44100.0); p->internalSetBlockSize(128); p->internalResume();
-    }
-    ~Rig() { delete p; }
-    void midi(int status, int d1, int d2 = 0)
-    {
-        VstEvents e; VstMidiEvent m; std::memset(&e, 0, sizeof e); std::memset(&m, 0, sizeof m);
-        m.type = kVstMidiType; m.byteSize = sizeof m; m.midiData[0] = (char)status; m.midiData[1] = (char)d1; m.midiData[2] = (char)d2;
-        e.numEvents = 1; e.events[0] = (VstEvent*)&m; p->internalAddMidi(&e);
-    }
-    void on(int note = 57)  { midi(0x90, note, 100); }
-    void off(int note = 57) { midi(0x80, note, 0); }
-    void wheel(int v)       { midi(0xB0, 1, v); }
-    void pressure(int v)    { midi(0xD0, v); }
-    Buf run(int blocks = 160)                          // left then right, appended block by block
-    {
-        Buf out; float* o[2] = {bl.data(), br.data()};
-        for (int b = 0; b < blocks; ++b)
-        {
-            std::fill(bl.begin(), bl.end(), 0.f); std::fill(br.begin(), br.end(), 0.f); p->internalProcess(nullptr, o, 128);
-            out.insert(out.end(), bl.begin(), bl.end()); out.insert(out.end(), br.begin(), br.end());
-        }
-        return out;
-    }
-};
-
-static float maxDiff(const Buf& a, const Buf& b) { float m = 0; for (size_t i = 0; i < a.size(); ++i) m = std::fmax(m, std::fabs(a[i] - b[i])); return m; }
-static float rms(const Buf& a) { double s = 0; for (float x : a) s += (double)x * x; return (float)std::sqrt(s / (double)a.size()); }
+#include "rig.h"
 
 // prm + controller settings; `send` moves the controller before the note is played.
 template <typename F> static Buf play(const Prm& prm, F send)
@@ -53,7 +10,6 @@ template <typename F> static Buf play(const Prm& prm, F send)
     Rig r(prm); send(r); r.run(200); r.on(); return r.run();
 }
 static void none(Rig&) {}
-static Prm with(Prm base, std::initializer_list<std::pair<int, float>> more) { base.insert(base.end(), more.begin(), more.end()); return base; }
 
 static void scalings()
 {
@@ -74,14 +30,14 @@ static void scalings()
 static void parameters()
 {
     Rig r; P* p = r.p;
-    CHECK(p->numParams() == 33 && P::kSubOct == 28 && P::kWheelDest == 29 && P::kWheelAmt == 30 && P::kTouchDest == 31 && P::kTouchAmt == 32, "parameter order");
+    CHECK(p->numParams() == 50 && P::kSubOct == 28 && P::kWheelDest == 29 && P::kWheelAmt == 30 && P::kTouchDest == 31 && P::kTouchAmt == 32, "parameter order");
     const char* names[4] = {"Wheel Dest", "Wheel Amount", "Touch Dest", "Touch Amount"};
-    for (int i = 0; i < 4 && p->numParams() == 33; ++i)
+    for (int i = 0; i < 4 && p->numParams() == 50; ++i)
     {
         CHECK(p->param(29 + i).name == names[i], "name of parameter %d", 29 + i);
         CHECK(p->param(29 + i).def == 0.0f, "default of %s", names[i]);
     }
-    CHECK(p->param(P::kWheelDest).choices.size() == ntp::kNumDests && ntp::kNumDests == 10, "10 destinations");
+    CHECK(p->param(P::kWheelDest).choices.size() == ntp::kNumDests && ntp::kNumDests == 11, "11 destinations");
 }
 
 int main()

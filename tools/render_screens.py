@@ -36,7 +36,10 @@ D = {0: ((-6 + 40) / 46, "-6.0 dB", None), 1: ((8 - 1) / 15, "8", None), 2: (0, 
      22: (.8, "80%", None), 23: (lg(250, 1, 5000), "250 ms", None),
      24: ((30 + 100) / 200, "30%", None), 25: ((60 + 100) / 200, "60%", None), 26: ((60 + 100) / 200, "60%", None),
      27: (0, "0%", None), 28: (0, "-1 Oct", 0),
-     29: (0, "Off", None), 30: (.5, "0%", None), 31: (0, "Off", None), 32: (.5, "0%", None)}
+     29: (0, "Off", None), 30: (.5, "0%", None), 31: (0, "Off", None), 32: (.5, "0%", None),
+     49: (0, "Free", 0)}
+for _n in range(4):                      # the four LFOs: Dest, Shape, Speed (2 Hz), Depth
+    D.update({33 + 4 * _n: (0, "Off", None), 34 + 4 * _n: (0, "Sine", 0), 35 + 4 * _n: (lg(2, .05, 20), "2.00", None), 36 + 4 * _n: (.5, "0.0", None)})
 
 def text(d, box, s, style):
     x, y, w, h = box; f = F(style["font"]["height"]); col = rgba(style["colour"]); j = style["justification"]
@@ -110,7 +113,7 @@ def main():
     defs = {x["key"]: x["value"]["componentsData"] for x in t["componentDefinitions"]["localComponentDefinitions"]}
     film = {n: Image.open(os.path.join(a.skin, n)).convert("RGBA") for n in os.listdir(a.skin) if n.endswith(".png")}
     os.makedirs(a.out, exist_ok=True)
-    for tab, art, name in zip(t["tabs"], ("page_flow.png", "page_ctrl.png", "page_env.png"), ("screen-flow.png", "screen-control.png", "screen-envelope.png")):
+    for tab, art, name in zip(t["tabs"], ("page_flow.png", "page_ctrl.png", "page_env.png", "page_lfo.png"), ("screen-flow.png", "screen-control.png", "screen-envelope.png", "screen-lfo.png")):
         render(tab, defs, film, os.path.join(a.assets, art), os.path.join(a.out, name))
 
 if __name__ == "__main__": main()

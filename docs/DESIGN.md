@@ -96,6 +96,14 @@ Scalings are listed in [PARAMETERS.md](PARAMETERS.md#controller-details).
 `tests/mod_test.cpp` checks the scalings, then plays each destination through the real engine and compares it with the same note
 made by turning that destination's own knob (Volume is checked by level).
 
+## LFOs
+
+Four global LFOs (`src/lfo.h`), evaluated once per 32-sample chunk, slewed with a 2 ms one-pole and added to the knob positions by
+the same `addMod()` the controllers use. All shapes start at 0 (the square starts high) and average zero. Tempo modes take the rate
+from the host tempo (120 if none) and the note length from the Speed knob's position. In the Note modes every note-on resets the
+phases; the slew keeps the jump from clicking. When LFO Mode crosses between Hz and tempo, the plugin asks the host once to re-read
+the display so the Speed readouts update.
+
 ## Sub oscillator
 
 One sine per note, from the same 2048-point table as the sine shape. Its phase step is the note's base increment (which includes

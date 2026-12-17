@@ -1,7 +1,7 @@
 # NTP-16 user guide
 
 NTP-16 is an instrument plugin for Akai MPC standalone hardware. This guide covers installing it, finding your way around
-the three screens, playing it, and getting good sounds out of it.
+the four screens, playing it, and getting good sounds out of it.
 
 
 
@@ -15,7 +15,7 @@ the three screens, playing it, and getting good sounds out of it.
 
 ## 2. Installing
 
-1. Get `ntp-16-1.1.0-mpc.zip` (from the repository's Releases page, or build it: see [BUILDING.md](BUILDING.md)) and unzip it.
+1. Get `ntp-16-1.2.0-mpc.zip` (from the repository's Releases page, or build it: see [BUILDING.md](BUILDING.md)) and unzip it.
 2. Copy the folder **`Soap Box Rocket - VST - NTP-16`** into a folder named exactly **`VST2 Plugins`** at the top level of a
    USB drive, SD card or the MPC's internal drive. Create `VST2 Plugins` if needed. You should end up with:
 
@@ -53,7 +53,7 @@ Play from the pads, a keyboard or the sequencer.
   **Notes = 1** for a monophonic instrument.
 - The factory programs are in the plugin's **preset selector** on the MPC. Choosing one snaps all parameters to its values.
 
-## 4. The three screens
+## 4. The four screens
 
 Each page is a grid of four columns, and **each column is a group of four Q-Link controls**. When you touch a control, the MPC outlines its whole
 column; the four Q-Link knobs of that column then control its parameters. The column titles tell you what each group does.
@@ -121,6 +121,29 @@ Every stage ends exactly on time, whatever its curve, so the timings on the grap
 segment to bend that stage's curve. The knobs and the graph always agree, because they are the same parameters. The graph is
 drawn by the MPC itself, so its details (handle shapes, how it spaces the stages) may differ slightly from the screenshot,
 which is a mock-up. See [Troubleshooting](#7-troubleshooting) if the graph misbehaves.
+
+### LFO page: four modulators
+
+![LFO page](images/screen-lfo.png)
+
+One column per LFO. **Dest** picks what it moves (the same nine destinations as the controllers, or Off), **Shape** is Sine, Tri,
+Saw (rising) or Sqr, **Speed** sets the rate and **Depth** how far, in either direction. On Pitch, 100% is ±12 semitones, so 1% to
+2% is a gentle vibrato. On Volume the LFO only ducks. Two LFOs on one destination add up.
+
+**LFO Mode**, at the bottom of the PHASE SYNC column on the CONTROL page, applies to all four:
+
+| Mode | Speed means | A new note |
+|---|---|---|
+| Free | Hz | does not affect the LFOs |
+| Note | Hz | restarts them |
+| Sync | note length at the MPC tempo | does not affect the LFOs |
+| S+N | note length at the MPC tempo | restarts them |
+
+The LFOs are shared by all notes, so in the Note modes a new note also restarts them for notes still sounding. In the tempo modes
+the rate follows the tempo but the cycle is not aligned to the bar. Bar lengths assume 4/4.
+
+To fade the LFOs in with the wheel, set **Wheel Dest** to **LFO Depth** and **Wheel Amount** to 100%: they are then silent with the
+wheel down and at their set depth with it up.
 
 ### Operating the controls
 
@@ -208,4 +231,4 @@ Flanger*.) Very bright settings with fast rates can click; see the tips below.
 ## 8. Reporting problems
 
 NTP-16 has not yet been tested on real MPC hardware, so reports are valuable. Please include your MPC model, its OS version,
-the NTP-16 version (1.1.0), the program and parameter values in use, and what happened (crackle, freeze, wrong look).
+the NTP-16 version (1.2.0), the program and parameter values in use, and what happened (crackle, freeze, wrong look).

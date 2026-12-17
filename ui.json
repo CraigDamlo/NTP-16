@@ -120,7 +120,10 @@
           "overlay": "menu"
         },
         "empty",
-        "empty",
+        {
+          "param": "LFO Mode",
+          "widget": "switch"
+        },
         {
           "param": "Sub Octave",
           "widget": "switch"
@@ -177,6 +180,84 @@
         "empty",
         "empty",
         "empty"
+      ]
+    },
+    {
+      "name": "LFO",
+      "background": "page_lfo.png",
+      "controls": [
+        {
+          "param": "LFO1 Dest",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "LFO2 Dest",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "LFO3 Dest",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "LFO4 Dest",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "LFO1 Shape",
+          "widget": "switch"
+        },
+        {
+          "param": "LFO2 Shape",
+          "widget": "switch"
+        },
+        {
+          "param": "LFO3 Shape",
+          "widget": "switch"
+        },
+        {
+          "param": "LFO4 Shape",
+          "widget": "switch"
+        },
+        {
+          "param": "LFO1 Speed",
+          "widget": "knob"
+        },
+        {
+          "param": "LFO2 Speed",
+          "widget": "knob"
+        },
+        {
+          "param": "LFO3 Speed",
+          "widget": "knob"
+        },
+        {
+          "param": "LFO4 Speed",
+          "widget": "knob"
+        },
+        {
+          "param": "LFO1 Depth",
+          "widget": "knob",
+          "polarity": "bipolar"
+        },
+        {
+          "param": "LFO2 Depth",
+          "widget": "knob",
+          "polarity": "bipolar"
+        },
+        {
+          "param": "LFO3 Depth",
+          "widget": "knob",
+          "polarity": "bipolar"
+        },
+        {
+          "param": "LFO4 Depth",
+          "widget": "knob",
+          "polarity": "bipolar"
+        }
       ]
     }
   ],

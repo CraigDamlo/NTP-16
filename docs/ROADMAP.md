@@ -2,41 +2,37 @@
 
 Written so that any working session can pick the project up from this file, without the earlier conversation.
 
-## Where things stand: 1.1.0 (next: 1.2.0)
+## Where things stand: 1.2.0
 
-What is in the repository today, built and verified (SDK simulator 19 of 19, SDK validator, envelope / wave / sub / controller tests):
+What is in the repository today, built and verified (SDK simulator 19 of 19, SDK validator, envelope / wave / sub / controller / LFO tests):
 16-slot oscillator stack with four wave shapes on one Wave knob, sub oscillator, per-note ADSR with per-stage curves, phase sync, FM,
-mod wheel and aftertouch with a destination and amount each, three touch-screen pages (FLOW, CONTROL, ENVELOPE), flat UI with a
+mod wheel and aftertouch, four LFOs with tempo sync, four touch-screen pages (FLOW, CONTROL, ENVELOPE, LFO), flat UI with a
 warning strip, Soap Box Rocket logo plate, Sounds-browser tile.
-33 parameters (indices 0 to 32). **Untested on MPC hardware.** Parameter order is permanent: new parameters are only ever appended.
+50 parameters (indices 0 to 49). **Untested on MPC hardware.** Parameter order is permanent: new parameters are only ever appended.
 
-## Release 1.1.0: Mod Wheel and Aftertouch (shipped 2026-12-16)
+Shipped: 1.0.0, 1.1.0 (mod wheel and aftertouch), 1.2.0 (LFOs). Details in `CHANGELOG.md`.
 
-Details in `CHANGELOG.md`. What 1.2 builds on:
+## Next
 
-- `src/modulation.h`: `ntp::Dest`, `Mods` and `addMod(mods, dest, depth, value)`. An LFO is one more source, with value -1 to 1.
-  Volume's formula already works for that. LFO Depth is appended to `Dest` and to the choice list in `NTP16.cpp`.
-- `applyModulation(n)` runs once per chunk, before the voices; `applyMaster()` after them.
-- `tests/mod_test.cpp` has a `Rig` helper that sends MIDI mid-stream.
+No further release is planned yet. The first job is a test on an MPC:
 
-## Release 1.2.0: LFOs
+- The plugin loads, all four pages draw, the Envelope widget works, the Sounds tile appears.
+- CC 1 and aftertouch reach the plugin.
+- Tempo modes follow the MPC tempo, and the Speed readouts change when LFO Mode is switched (the plugin asks for a display update, which rebuilds the page).
+- CPU with all four LFOs on at high Voices x Notes (not measured).
 
-- **LFO page (4th page, "LFO"):** four columns, one per LFO: Dest, Speed, Shape, Depth. Dest is a stepped knob with the menu overlay; Shape is a 4-way
-  switch (Sine, Tri, Saw, Sqr); Depth is bipolar. Parameter names are `LFO1 Dest` ... `LFO4 Depth` (the cell label is the parameter name, so each must be unique).
-- **Parameters (append from 33):** 16 LFO parameters, then `LFO Mode`. Decision pending: one 4-way switch (Free, Note, Tempo, Tempo+Note) in the free cell
-  of the PHASE SYNC column, because the CONTROL page has no spare cells for separate Sync and Restart switches.
-- **Tempo sync:** with a Tempo mode, the Speed knob picks a note length (4 bar, 2 bar, 1 bar, 1/2, 1/4, 1/8, 1/16, 1/32) and its readout shows the name.
-  Host tempo comes from `ctx.transport.tempoValid` / `.bpm`; falls back to 120. The SDK cannot show two controls in one cell, hence no separate division knob.
-- **Controllers:** add "LFO Depth" as a controller destination, so the wheel or aftertouch can scale all four LFO depths.
-- **Factory programs:** a little LFO in a few (vibrato on Pewee Lead, Spread breathing on Rover Pad, slow Wave drift on Glass Choir).
-- **Done when:** same checklist as 1.1, plus LFO tests (shapes, tempo maths, restart, tempo through the engine); version 1.2.0.
+Ideas noted while building 1.2, not committed to: lock the Sync mode phase to the song position while the transport runs; show units in the
+screenshot mock-ups only where the MPC does (`Param::display()` returns values without units).
 
 ## Design notes worth keeping (all verified against the SDK or by test)
 
 **Scalings** (depth d from -1 to +1, LFO or controller value l): Pitch +-12 semitones at 100%; Wave adds to the knob position (100% = whole range); PWM +-0.45;
 Spread, FM Depth, Drive, Sub Level, Width add to the knob position; Volume is a tremolo that only ducks: `gain = 1 + 0.5 (d l - |d|)`.
-**LFO shapes** all start at 0 (square starts high), range -1 to 1, zero mean; 2 ms slew so saw and square edges cannot click. Evaluated per 32-sample chunk.
-**Controller scale for LFO depth:** `(1 - wheelAmt) + wheelAmt * wheel + atAmt * pressure`, clamped 0 to 2; defaults leave LFOs at full depth.
+**LFO shapes** all start at 0 (square starts high), range -1 to 1, zero mean; the saw rises. 2 ms slew so saw and square edges cannot click. Evaluated per 32-sample chunk.
+**Controller scale for LFO depth:** `(1 - wheelAmt) + wheelAmt * wheel + atAmt * pressure`, clamped 0 to 2; each LFO's scaled depth is then clamped to
+-1..1 (a volume depth beyond 100% would invert the signal). Defaults leave LFOs at full depth.
+
+**LFO tests:** a pitch difference during the slew leaves the oscillators permanently out of phase, so compare restarts on Volume.
 
 **State loading:** a saved state that lacks a parameter leaves that parameter at its current value (it is not reset to default).
 

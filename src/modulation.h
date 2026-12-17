@@ -3,14 +3,14 @@
 // SPDX-License-Identifier: MIT
 //
 // A source has a depth d (-1..1, the Amount) and a value l (0..1, wheel or pressure). Its contributions are summed
-// into a Mods block, which the engine adds to the knob settings once per 32-sample chunk. 1.2 (LFOs) reuses this:
-// an LFO is another source, with l running -1..1. New destinations are only ever appended.
+// into a Mods block, which the engine adds to the knob settings once per 32-sample chunk. An LFO is
+// another source, with l running -1..1. kDestLfoDepth is for the controllers only: the engine applies it to the LFOs. New destinations are only ever appended.
 #pragma once
 #include <cmath>
 
 namespace ntp {
 
-enum Dest { kDestOff, kDestPitch, kDestWave, kDestPwm, kDestSpread, kDestFmDepth, kDestDrive, kDestSubLevel, kDestWidth, kDestVolume, kNumDests };
+enum Dest { kDestOff, kDestPitch, kDestWave, kDestPwm, kDestSpread, kDestFmDepth, kDestDrive, kDestSubLevel, kDestWidth, kDestVolume, kDestLfoDepth, kNumDests };
 
 struct Mods
 {

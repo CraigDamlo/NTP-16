@@ -1,6 +1,6 @@
 # Parameter reference
 
-33 parameters. **The order below is permanent**: it is how the MPC saves projects and presets, so new parameters are only
+50 parameters. **The order below is permanent**: it is how the MPC saves projects and presets, so new parameters are only
 ever appended at the end.
 
 | # | Parameter | Page / column | Range | Default | What it does |
@@ -34,10 +34,27 @@ ever appended at the end.
 | 26 | Rel Curve | ENVELOPE 2 | -100 to +100% | +60% | Release shape (same scale) |
 | 27 | Sub Level | CONTROL 2 | 0 to 100% | 0% | Level of the sub oscillator (a sine, one note per voice) |
 | 28 | Sub Octave | CONTROL 2 | -1 Oct, -2 Oct | -1 Oct | How far below the note the sub sits |
-| 29 | Wheel Dest | CONTROL 3 (Controllers) | Off, Pitch, Wave, PWM, Spread, FM Depth, Drive, Sub Level, Width, Volume | Off | What the mod wheel moves |
+| 29 | Wheel Dest | CONTROL 3 (Controllers) | Off, Pitch, Wave, PWM, Spread, FM Depth, Drive, Sub Level, Width, Volume, LFO Depth | Off | What the mod wheel moves |
 | 30 | Wheel Amount | CONTROL 3 | -100 to +100% | 0% | How far, and which way |
 | 31 | Touch Dest | CONTROL 3 | same list | Off | What aftertouch moves |
 | 32 | Touch Amount | CONTROL 3 | -100 to +100% | 0% | How far, and which way |
+| 33 | LFO1 Dest | LFO 1 | Off, Pitch, Wave, PWM, Spread, FM Depth, Drive, Sub Level, Width, Volume | Off | What LFO 1 moves |
+| 34 | LFO1 Shape | LFO 1 | Sine, Tri, Saw, Sqr | Sine | Waveform |
+| 35 | LFO1 Speed | LFO 1 | 0.05 to 20 Hz (log); 4 bar to 1/32 in tempo modes | 2 Hz (1/4) | Rate |
+| 36 | LFO1 Depth | LFO 1 | −100 to +100% | 0% | How far, and which way |
+| 37 | LFO2 Dest | LFO 2 | Off, Pitch, Wave, PWM, Spread, FM Depth, Drive, Sub Level, Width, Volume | Off | What LFO 2 moves |
+| 38 | LFO2 Shape | LFO 2 | Sine, Tri, Saw, Sqr | Sine | Waveform |
+| 39 | LFO2 Speed | LFO 2 | 0.05 to 20 Hz (log); 4 bar to 1/32 in tempo modes | 2 Hz (1/4) | Rate |
+| 40 | LFO2 Depth | LFO 2 | −100 to +100% | 0% | How far, and which way |
+| 41 | LFO3 Dest | LFO 3 | Off, Pitch, Wave, PWM, Spread, FM Depth, Drive, Sub Level, Width, Volume | Off | What LFO 3 moves |
+| 42 | LFO3 Shape | LFO 3 | Sine, Tri, Saw, Sqr | Sine | Waveform |
+| 43 | LFO3 Speed | LFO 3 | 0.05 to 20 Hz (log); 4 bar to 1/32 in tempo modes | 2 Hz (1/4) | Rate |
+| 44 | LFO3 Depth | LFO 3 | −100 to +100% | 0% | How far, and which way |
+| 45 | LFO4 Dest | LFO 4 | Off, Pitch, Wave, PWM, Spread, FM Depth, Drive, Sub Level, Width, Volume | Off | What LFO 4 moves |
+| 46 | LFO4 Shape | LFO 4 | Sine, Tri, Saw, Sqr | Sine | Waveform |
+| 47 | LFO4 Speed | LFO 4 | 0.05 to 20 Hz (log); 4 bar to 1/32 in tempo modes | 2 Hz (1/4) | Rate |
+| 48 | LFO4 Depth | LFO 4 | −100 to +100% | 0% | How far, and which way |
+| 49 | LFO Mode | CONTROL 1 (Phase Sync) | Free, Note, Sync, S+N | Free | Speed in Hz or note lengths; restart on each note or not |
 
 ## Controller details
 
@@ -83,6 +100,10 @@ the original 24, as the parameter order is permanent.
   −12, 0, +12. With Octaves = 6 it covers −36 to +24.
 - **Fifths:** slot *k* takes the interval from `0, 7, 12, 19, 24, 31, 36, 43, 48, 55, 60, 67` at index
   `k mod (Octaves × 2)`, shifted down by `12 × (Octaves div 2)` semitones.
+
+**LFO Depth (controller destination).** Wheel Dest and Touch Dest also offer LFO Depth, which multiplies all four depths by
+`(1 − wheel amount) + wheel amount × wheel + touch amount × pressure`, limited to 0 to 2. A negative wheel amount therefore gives up
+to twice the depth with the wheel down. No LFO's resulting depth exceeds 100%.
 
 ## MIDI
 

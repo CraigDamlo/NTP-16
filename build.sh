@@ -3,7 +3,7 @@
 # builds for 32-bit and 64-bit MPCs, runs the SDK's host-simulator checks and packages a zip.
 #
 #   ./build.sh            build + host-simulator test + package     (outputs: build/, dist/)
-#   ./build.sh test       envelope, wave-shape, sub and controller checks + audio harness (g++)  (WAVs in build/test-audio/)
+#   ./build.sh test       envelope, wave-shape, sub, controller and LFO checks + audio harness (g++)  (WAVs in build/test-audio/)
 #   ./build.sh art        regenerate assets/page_*.png              (needs Pillow)
 #   ./build.sh tile       regenerate tile/soundsmode.png            (needs Pillow)
 #   ./build.sh screens    regenerate docs/images/screen-*.png       (needs Pillow; run a build first)
@@ -68,6 +68,7 @@ case "$cmd" in
     g++ -O2 -std=c++17 tests/wave_test.cpp -o build/wave_test && ./build/wave_test
     g++ -O2 -std=c++17 -I "$SDK/framework" tests/sub_test.cpp -o build/sub_test 2>/dev/null && ./build/sub_test
     g++ -O2 -std=c++17 -I "$SDK/framework" tests/mod_test.cpp -o build/mod_test 2>/dev/null && ./build/mod_test
+    g++ -O2 -std=c++17 -I "$SDK/framework" tests/lfo_test.cpp -o build/lfo_test 2>/dev/null && ./build/lfo_test
     g++ -O2 -std=c++17 -I "$SDK/framework" tests/dsp_test.cpp -o build/dsp_test
     ./build/dsp_test build/test-audio ;;
   art)     python3 art/make_art.py ;;

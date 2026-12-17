@@ -15,6 +15,8 @@
 //   -> sum of notes -> Drive (tanh) -> Volume -> out
 //
 // Controllers: Mod Wheel (CC 1) and aftertouch (channel or polyphonic) each move one destination (modulation.h).
+// LFOs: four, shared by all notes, each with a destination, shape, speed and depth (lfo.h). One mode switch: free or tempo
+// speed, with or without a restart on each note. A controller set to "LFO Depth" scales all four depths.
 // Effective values are worked out once per 32-sample chunk; the master stage ramps across each chunk.
 //
 // CPU: total oscillators = Voices x Notes. Default 8 x 4 = 32. Maximum is 16 x 8 = 128.
@@ -27,6 +29,7 @@
 #include "shaped_env.h"
 #include "wave_shapes.h"
 #include "modulation.h"
+#include "lfo.h"
 #include "dsp/smoother.h"
 #include "dsp/voice.h"
 #include "dsp/noise.h"
@@ -48,6 +51,9 @@ public:
         kAtkCurve, kDecCurve, kRelCurve,
         kSubLevel, kSubOct,
         kWheelDest, kWheelAmt, kTouchDest, kTouchAmt,
+        kLfo1Dest, kLfo1Shape, kLfo1Speed, kLfo1Depth, kLfo2Dest, kLfo2Shape, kLfo2Speed, kLfo2Depth,
+        kLfo3Dest, kLfo3Shape, kLfo3Speed, kLfo3Depth, kLfo4Dest, kLfo4Shape, kLfo4Speed, kLfo4Depth,
+        kLfoMode,
         kNumParams
     };
 
@@ -59,7 +65,7 @@ public:
         info.name         = "NTP-16";
         info.vendor       = "Soap Box Rocket";   // must match plugin.json "manufacturer"
         info.uniqueId     = MPC_FOURCC(kUid[0], kUid[1], kUid[2], kUid[3]);
-        info.version      = 1100;
+        info.version      = 1200;
         info.isInstrument = true;
         info.numInputs    = 0;
         info.numOutputs   = 2;
@@ -104,10 +110,21 @@ public:
         addParam(choiceParam("suboct",   "Sub Octave",  {"-1 Oct", "-2 Oct"}, 0));
         // Appended in 1.1: controllers. The destination order matches ntp::Dest.
         const std::vector<std::string> dests = {"Off", "Pitch", "Wave", "PWM", "Spread", "FM Depth", "Drive", "Sub Level", "Width", "Volume"};
-        addParam(choiceParam("wheeldest", "Wheel Dest",   dests, 0));
+        std::vector<std::string> ctlDests = dests; ctlDests.push_back("LFO Depth");      // 1.2: controllers only
+        addParam(choiceParam("wheeldest", "Wheel Dest",   ctlDests, 0));
         addParam(floatParam ("wheelamt",  "Wheel Amount", -100.0f, 100.0f, 0.0f, "%", 0));
-        addParam(choiceParam("touchdest", "Touch Dest",   dests, 0));
+        addParam(choiceParam("touchdest", "Touch Dest",   ctlDests, 0));
         addParam(floatParam ("touchamt",  "Touch Amount", -100.0f, 100.0f, 0.0f, "%", 0));
+        // Appended in 1.2: four LFOs, then their shared mode.
+        for (int i = 0; i < ntp::kNumLfos; ++i)
+        {
+            const std::string id = "lfo" + std::to_string(i + 1), name = "LFO" + std::to_string(i + 1) + " ";
+            addParam(choiceParam((id + "dest").c_str(),  (name + "Dest").c_str(),  dests, 0));
+            addParam(choiceParam((id + "shape").c_str(), (name + "Shape").c_str(), {"Sine", "Tri", "Saw", "Sqr"}, 0));
+            addParam(logParam   ((id + "speed").c_str(), (name + "Speed").c_str(), 0.05f, 20.0f, 2.0f, "Hz", 2));
+            addParam(floatParam ((id + "depth").c_str(), (name + "Depth").c_str(), -100.0f, 100.0f, 0.0f, "%", 1));
+        }
+        addParam(choiceParam("lfomode", "LFO Mode", {"Free", "Note", "Sync", "S+N"}, 0));
 
         if (numParams() != kNumParams) mpc::log("NTP-16: parameter count mismatch (%d vs %d)", numParams(), (int)kNumParams);
 
@@ -130,7 +147,8 @@ public:
         program("Rover Pad",    {{kVoices, 16}, {kNotes, 6}, {kLayout, 1}, {kOctaves, 2}, {kSpread, 60}, {kSpreadMode, 1},
                                  {kDrift, 40}, {kWave, 76.7f}, {kSyncMode, 0}, {kWidth, 85},
                                  {kAttack, 900}, {kDecay, 1500}, {kSustain, 80}, {kRelease, 1400},
-                                 {kAtkCurve, 20}, {kDecCurve, 50}, {kRelCurve, 40}});
+                                 {kAtkCurve, 20}, {kDecCurve, 50}, {kRelCurve, 40},
+                                 {kLfo1Dest, ntp::kDestSpread}, {kLfo1Speed, 0.15f}, {kLfo1Depth, 20}});
         program("Kiwi Strings", {{kVoices, 12}, {kNotes, 6}, {kSpread, 45}, {kDrift, 30}, {kWave, 66.7f}, {kSyncMode, 0}, {kWidth, 90},
                                  {kAttack, 400}, {kDecay, 800}, {kSustain, 85}, {kRelease, 600},
                                  {kAtkCurve, 20}, {kDecCurve, 50}, {kRelCurve, 40}});
@@ -141,10 +159,12 @@ public:
         program("Pewee Lead",   {{kVoices, 4}, {kNotes, 1}, {kSpread, 20}, {kWave, 90.0f}, {kPwm, 40}, {kFmDepth, 20}, {kFmRatio, 2.0f},
                                  {kDrive, 25}, {kSyncMode, 0},
                                  {kAttack, 5}, {kDecay, 200}, {kSustain, 80}, {kRelease, 150},
-                                 {kAtkCurve, 60}, {kDecCurve, 70}, {kRelCurve, 70}});
+                                 {kAtkCurve, 60}, {kDecCurve, 70}, {kRelCurve, 70},
+                                 {kLfo1Dest, ntp::kDestPitch}, {kLfo1Speed, 5.5f}, {kLfo1Depth, 1.5f}});
         program("Glass Choir",   {{kVoices, 16}, {kNotes, 6}, {kLayout, 1}, {kOctaves, 3}, {kWave, 0.0f}, {kSpread, 25}, {kDrift, 30},
                                  {kSyncMode, 0}, {kWidth, 85}, {kAttack, 700}, {kDecay, 1200}, {kSustain, 85}, {kRelease, 1500},
-                                 {kAtkCurve, 20}, {kDecCurve, 40}, {kRelCurve, 40}});
+                                 {kAtkCurve, 20}, {kDecCurve, 40}, {kRelCurve, 40},
+                                 {kLfo1Dest, ntp::kDestWave}, {kLfo1Shape, ntp::kLfoTri}, {kLfo1Speed, 0.08f}, {kLfo1Depth, 20}});
         program("Hollow Bass",   {{kVoices, 6}, {kNotes, 1}, {kSubLevel, 55}, {kWave, 33.3f}, {kSpread, 14}, {kDrift, 8}, {kSyncMode, 1},
                                  {kSyncSkew, 0}, {kDrive, 20}, {kWidth, 25}, {kAttack, 3}, {kDecay, 250}, {kSustain, 55}, {kRelease, 90},
                                  {kAtkCurve, 50}, {kDecCurve, 70}, {kRelCurve, 70}});
@@ -154,8 +174,14 @@ public:
     }
 
     // The Wave readout names the shape: "Saw" on a stop, "Saw>Pls 40%" between two stops.
+    // In the tempo modes an LFO's Speed readout names the note length its knob position picks.
     bool formatValue(int index, float plainValue, std::string& out) override
     {
+        if (index >= kLfo1Speed && index <= kLfo4Speed && (index - kLfo1Speed) % 4 == 0 && ntp::lfoSynced(getInt(kLfoMode)))
+        {
+            out = ntp::lfoDivisionName(ntp::lfoDivision(param(index).toNormalised(plainValue)));
+            return true;
+        }
         if (index != kWave) return false;
         out = ntp::waveLabel(plainValue * 0.01f);
         return true;
@@ -169,6 +195,7 @@ public:
         vol_.setTime(10.0f, sampleRate);
         vol_.snap(dbToGain(get(kVolume)));
         resetControllers();
+        resetLfos();
         masterPrimed_ = false;
     }
 
@@ -178,6 +205,7 @@ public:
         alloc_.reset();
         vol_.snap(dbToGain(get(kVolume)));
         resetControllers();
+        resetLfos();
         masterPrimed_ = false;
     }
 
@@ -226,6 +254,25 @@ private:
     // The knob positions that controllers can move (0..1, pulse width as a fraction).
     struct Knobs { float wave = 0, pw = 0.5f, spread = 0, fm = 0, drive = 0, sub = 0, width = 0; } k_{};
 
+    struct Lfo { int dest = 0, shape = 0; float hz = 2, depth = 0, phase = 0, now = 0; } lfo_[ntp::kNumLfos];
+
+    void resetLfos() { for (Lfo& l : lfo_) l.phase = l.now = 0.0f; }
+    void restartLfos() { for (Lfo& l : lfo_) l.phase = 0.0f; }
+
+    // Advance each LFO by one chunk and add it to the modulation. `scale` is the controllers' "LFO Depth".
+    void applyLfos(ntp::Mods& m, int n, float scale)
+    {
+        const float c = 1.0f - std::exp(-(float)n / (ntp::kLfoSlewSeconds * sr_));
+        for (Lfo& l : lfo_)
+        {
+            const float target = ntp::lfoShape(l.shape, l.phase);
+            l.now += (target - l.now) * c;
+            if (std::fabs(target - l.now) < 1.0e-4f) l.now = target;
+            l.phase = wrapPhase(l.phase + l.hz * (float)n / sr_);
+            ntp::addMod(m, l.dest, std::fmin(1.0f, std::fmax(-1.0f, l.depth * scale)), l.now);
+        }
+    }
+
     static float unit(float x) { return std::fmin(1.0f, std::fmax(0.0f, x)); }
 
     void resetControllers()
@@ -250,7 +297,13 @@ private:
         glide(wheelNow_, wheel_);
         glide(touchNow_, touch);
 
+        // "LFO Depth": the wheel crossfades the depth up from (1 - amount), pressure adds to it. 0 to 2 times.
+        float scale = 1.0f;
+        if (getInt(kWheelDest) == ntp::kDestLfoDepth) scale += get(kWheelAmt) * 0.01f * (wheelNow_ - 1.0f);
+        if (getInt(kTouchDest) == ntp::kDestLfoDepth) scale += get(kTouchAmt) * 0.01f * touchNow_;
+
         ntp::Mods m;
+        applyLfos(m, n, std::fmin(2.0f, std::fmax(0.0f, scale)));
         ntp::addMod(m, getInt(kWheelDest), get(kWheelAmt) * 0.01f, wheelNow_);
         ntp::addMod(m, getInt(kTouchDest), get(kTouchAmt) * 0.01f, touchNow_);
 
@@ -347,6 +400,21 @@ private:
         k_.sub      = get(kSubLevel) * 0.01f;
         s_.subMul   = getInt(kSubOct) == 0 ? 0.5f : 0.25f;                  // -1 or -2 octaves
         k_.wave     = get(kWave) * 0.01f;
+
+        lfoMode_ = getInt(kLfoMode);
+        const bool synced = ntp::lfoSynced(lfoMode_);
+        for (int i = 0; i < ntp::kNumLfos; ++i)
+        {
+            const int first = kLfo1Dest + 4 * i, speed = first + 2;
+            Lfo& l = lfo_[i];
+            l.dest  = getInt(first);
+            l.shape = getInt(first + 1);
+            l.hz    = synced ? ntp::lfoSyncHz(ntp::lfoDivision(getNormalised(speed)), ctx.transport.tempoValid ? ctx.transport.bpm : 120.0) : get(speed);
+            l.depth = get(first + 3) * 0.01f;
+        }
+        // The Speed readouts change meaning with the mode: have the screen re-read them (it rebuilds the page, so only then).
+        if (lfoScreenSynced_ >= 0 && lfoScreenSynced_ != (int)synced) requestDisplayUpdate();
+        lfoScreenSynced_ = (int)synced;
         alloc_.setBendRange((float)getInt(kBend));
         vol_.setTarget(dbToGain(get(kVolume)));
 
@@ -385,6 +453,7 @@ private:
     {
         if (ev.isNoteOn())
         {
+            if (ntp::lfoRestarts(lfoMode_)) restartLfos();
             for (int guard = 0; guard < kNumVoices && alloc_.numActive() >= s_.notes; ++guard) killOldest();
             const int vi = alloc_.noteOn(ev.note(), ev.velocity());
             Voice& v = voices_[vi];
@@ -521,6 +590,7 @@ private:
     float wheelNow_ = 0.0f, touchNow_ = 0.0f;                                 // smoothed
     float dg_ = 1.0f, comp_ = 1.0f, trem_ = 1.0f;                             // master stage, end of the last chunk
     bool masterPrimed_ = false;
+    int lfoMode_ = ntp::kLfoFree, lfoScreenSynced_ = -1;
 };
 
 MPC_PLUGIN_ENTRY(NTP16)
