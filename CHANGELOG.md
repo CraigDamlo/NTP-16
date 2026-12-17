@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.3 (2026-12-17)
+
+- Switch captions (Free / Note / Loop, Unison / Octaves / Fifths, ...) and the LFO Shape pictures are now drawn into the segment button pictures themselves (`tools/bake_captions.py`). On hardware the separate Label / Image layers over the buttons showed blank buttons
+- The invisible tap buttons are gone; the segment buttons take the taps
+- No change to the sound or the parameters. The plugin binaries are the 1.2.2 ones
+- Known: the root cause of the blank layers is not confirmed; untested on hardware
+
 ## 1.2.2 (2026-12-17)
 
 - LFO Shape buttons show waveform pictures (sine, triangle, saw, square) instead of text
