@@ -38,7 +38,7 @@ clean, flat layout: four pages of four columns, and every column is one group of
   or volume) by an amount from -100% to +100%. Either can also scale the depth of all four LFOs.
 - **Four LFOs** with sine, triangle, saw and square shapes, free or tempo-synced, with optional restart on each note.
 - **Up to 8 notes** at once (oldest note stolen), stereo **Width** across the slots, **Drive** (tanh saturation).
-- **9 factory programs**, 50 parameters on four touch-screen pages mapped to the Q-Link knobs.
+- **18 factory programs**, 50 parameters on four touch-screen pages mapped to the Q-Link knobs.
 - **A picture tile in the Sounds browser** (Sounds → Instruments), 270 × 110 px with the Soap Box Rocket logo. Community-documented
   mechanism, **untested here**: see [tile/README.md](tile/README.md).
 - Runs on **32-bit and 64-bit MPCs** (MPC X, X SE, Live, Live II, One, One+, Key 61/37, Force, Live III, XL). Instrument
@@ -74,6 +74,15 @@ Full walkthrough, sound-design recipes and troubleshooting: **[User guide](docs/
 | 7 | Glass Choir | 16 pure-sine slots in an octave stack: an organ-like choir of tones, slow attack |
 | 8 | Hollow Bass | Mono triangle bass with a sub underneath: soft, hollow and round |
 | 9 | Flux Flanger | Looping phase sync at 0.5 Hz for a sweeping, flanger-like motion |
+| 10 | Idle Core | Playable default: 6 notes, wide, mod wheel fades in vibrato, aftertouch widens the spread |
+| 11 | XE Prime | Mono 8-slot saw lead with a sub, drive and wheel vibrato |
+| 12 | Jackass Flats | Mono 4-slot pulse lead, hollow and swimming (LFO on pulse width) |
+| 13 | Dumbo | Four-note FM pluck, aftertouch adds FM |
+| 14 | Tory II | Mono power-fifth lead with heavy drive, aftertouch adds more |
+| 15 | Timberwind | 12-slot warm swell, slow wave drift, mod wheel opens it up |
+| 16 | Pluto Drift | 16-slot four-octave stack with a sub, random spread, slowly moving spread and width |
+| 17 | Orion Drive | Pulse pad with a tempo-synced tremolo (1/8) for a pulsing feel; set LFO Mode to Tempo |
+| 18 | Nuclear Furnace | Breathing, slightly metallic FM pad, aftertouch adds FM |
 
 ## Colour palettes
 

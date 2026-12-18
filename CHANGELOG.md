@@ -1,11 +1,13 @@
 # Changelog
 
-## 1.2.3 (2026-12-17)
+## 1.3.0 (2026-12-17)
 
+- Nine new factory programs, appended after the originals so existing program numbers do not move: Idle Core (a playable default with vibrato on the mod wheel), four leads (XE Prime, Jackass Flats, Dumbo, Tory II) and four pads (Timberwind, Pluto Drift, Orion Drive, Nuclear Furnace). Init Core is still the plain parameter defaults
+- New `tests/programs_test.cpp`: program count and order, Init Core equals the defaults, every program renders finite, audible, unclipped sound, Orion Drive's tempo-synced speeds read 1/8 and 4 bar
 - Switch captions (Free / Note / Loop, Unison / Octaves / Fifths, ...) and the LFO Shape pictures are now drawn into the segment button pictures themselves (`tools/bake_captions.py`). On hardware the separate Label / Image layers over the buttons showed blank buttons
 - The invisible tap buttons are gone; the segment buttons take the taps
-- No change to the sound or the parameters. The plugin binaries are the 1.2.2 ones
-- Known: the root cause of the blank layers is not confirmed; untested on hardware
+- Confirmed on an MPC: the switches now show their captions and the LFO Shape pictures. The root cause of the blank layers is not known
+- No new parameters; parameter order is unchanged
 
 ## 1.2.2 (2026-12-17)
 

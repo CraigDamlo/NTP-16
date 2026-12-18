@@ -65,7 +65,7 @@ public:
         info.name         = "NTP-16";
         info.vendor       = "Soap Box Rocket";   // must match plugin.json "manufacturer"
         info.uniqueId     = MPC_FOURCC(kUid[0], kUid[1], kUid[2], kUid[3]);
-        info.version      = 1220;
+        info.version      = 1300;
         info.isInstrument = true;
         info.numInputs    = 0;
         info.numOutputs   = 2;
@@ -171,6 +171,44 @@ public:
         program("Flux Flanger", {{kVoices, 8}, {kNotes, 4}, {kSpread, 15}, {kSyncMode, 2}, {kSyncRate, 0.5f}, {kSyncSkew, 0},
                                  {kWidth, 70}, {kAttack, 20}, {kDecay, 600}, {kSustain, 85}, {kRelease, 400},
                                  {kAtkCurve, 40}, {kDecCurve, 60}, {kRelCurve, 60}});
+
+        // Added in 1.3.0. Appended after the originals so existing program numbers do not move. Init Core stays the
+        // plain parameter defaults (the recipes in the user guide start from it); Idle Core is the playable one.
+        // Mod wheel fades the vibrato in: Wheel Dest = LFO Depth at +100%.
+        program("Idle Core",    {{kNotes, 6}, {kWidth, 60}, {kAttack, 8}, {kRelease, 300},
+                                 {kLfo1Dest, ntp::kDestPitch}, {kLfo1Speed, 5.0f}, {kLfo1Depth, 1.2f},
+                                 {kWheelDest, ntp::kDestLfoDepth}, {kWheelAmt, 100},
+                                 {kTouchDest, ntp::kDestSpread}, {kTouchAmt, 25}});
+        program("XE Prime",     {{kVoices, 8}, {kNotes, 1}, {kWave, 62}, {kSpread, 40}, {kSubLevel, 25}, {kDrive, 35},
+                                 {kAttack, 3}, {kDecay, 250}, {kSustain, 75}, {kRelease, 120},
+                                 {kLfo1Dest, ntp::kDestPitch}, {kLfo1Speed, 5.5f}, {kLfo1Depth, 1.2f},
+                                 {kWheelDest, ntp::kDestLfoDepth}, {kWheelAmt, 100}});
+        program("Jackass Flats", {{kVoices, 4}, {kNotes, 1}, {kWave, 100}, {kSpread, 18}, {kWidth, 70}, {kDrive, 15},
+                                 {kLfo1Dest, ntp::kDestPwm}, {kLfo1Shape, ntp::kLfoTri}, {kLfo1Speed, 0.6f}, {kLfo1Depth, 35}});
+        program("Dumbo",        {{kVoices, 2}, {kNotes, 4}, {kWave, 0}, {kSpread, 6}, {kFmDepth, 45}, {kFmRatio, 2.0f},
+                                 {kAttack, 1}, {kDecay, 700}, {kSustain, 15}, {kRelease, 400}, {kDecCurve, 80},
+                                 {kTouchDest, ntp::kDestFmDepth}, {kTouchAmt, 40}});
+        program("Tory II",      {{kVoices, 8}, {kNotes, 1}, {kLayout, 2}, {kOctaves, 2}, {kWave, 70}, {kSpread, 12}, {kDrive, 50},
+                                 {kAttack, 4}, {kDecay, 400}, {kSustain, 70}, {kRelease, 160},
+                                 {kTouchDest, ntp::kDestDrive}, {kTouchAmt, 30}});
+        program("Timberwind",   {{kVoices, 12}, {kNotes, 6}, {kWave, 55}, {kSpread, 50}, {kDrift, 35}, {kWidth, 90},
+                                 {kAttack, 1200}, {kDecay, 2000}, {kSustain, 85}, {kRelease, 2500},
+                                 {kLfo1Dest, ntp::kDestWave}, {kLfo1Shape, ntp::kLfoTri}, {kLfo1Speed, 0.1f}, {kLfo1Depth, 12},
+                                 {kWheelDest, ntp::kDestWave}, {kWheelAmt, 30}});
+        program("Pluto Drift",  {{kVoices, 16}, {kNotes, 6}, {kLayout, 1}, {kOctaves, 4}, {kWave, 40}, {kSpread, 35}, {kSpreadMode, 1},
+                                 {kDrift, 50}, {kWidth, 100}, {kSubLevel, 30}, {kDrive, 10},
+                                 {kAttack, 1800}, {kRelease, 3000},
+                                 {kLfo1Dest, ntp::kDestSpread}, {kLfo1Speed, 0.07f}, {kLfo1Depth, 25},
+                                 {kLfo2Dest, ntp::kDestWidth}, {kLfo2Shape, ntp::kLfoTri}, {kLfo2Speed, 0.12f}, {kLfo2Depth, 30}});
+        // Orion Drive: LFO Mode Tempo, so Speed picks a note length. 3.61 Hz sits on 1/8, 0.05 Hz on 4 bar.
+        program("Orion Drive",  {{kVoices, 8}, {kNotes, 6}, {kWave, 80}, {kPwm, 45}, {kSpread, 30},
+                                 {kAttack, 200}, {kDecay, 600}, {kSustain, 80}, {kRelease, 900}, {kLfoMode, ntp::kLfoTempo},
+                                 {kLfo1Dest, ntp::kDestVolume}, {kLfo1Shape, ntp::kLfoTri}, {kLfo1Speed, 3.61f}, {kLfo1Depth, -40},
+                                 {kLfo2Dest, ntp::kDestPwm}, {kLfo2Speed, 0.05f}, {kLfo2Depth, 25}});
+        program("Nuclear Furnace", {{kVoices, 8}, {kNotes, 6}, {kWave, 33.3f}, {kFmDepth, 30}, {kFmRatio, 1.5f}, {kSpread, 40},
+                                 {kDrift, 45}, {kWidth, 85}, {kAttack, 1500}, {kRelease, 2200},
+                                 {kLfo1Dest, ntp::kDestFmDepth}, {kLfo1Shape, ntp::kLfoTri}, {kLfo1Speed, 0.05f}, {kLfo1Depth, 30},
+                                 {kTouchDest, ntp::kDestFmDepth}, {kTouchAmt, 40}});
     }
 
     // The Wave readout names the shape: "Saw" on a stop, "Saw>Pls 40%" between two stops.

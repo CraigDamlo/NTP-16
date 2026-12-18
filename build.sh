@@ -71,6 +71,7 @@ case "$cmd" in
     g++ -O2 -std=c++17 -I "$SDK/framework" tests/sub_test.cpp -o build/sub_test 2>/dev/null && ./build/sub_test
     g++ -O2 -std=c++17 -I "$SDK/framework" tests/mod_test.cpp -o build/mod_test 2>/dev/null && ./build/mod_test
     g++ -O2 -std=c++17 -I "$SDK/framework" tests/lfo_test.cpp -o build/lfo_test 2>/dev/null && ./build/lfo_test
+    g++ -O2 -std=c++17 -I "$SDK/framework" tests/programs_test.cpp -o build/programs_test 2>/dev/null && ./build/programs_test
     g++ -O2 -std=c++17 -I "$SDK/framework" tests/dsp_test.cpp -o build/dsp_test
     ./build/dsp_test build/test-audio ;;
   art)     python3 art/make_art.py ;;
