@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.3 (2026-12-18)
+
+- Slot dot 16 now lights at 16 voices. On the MPC it was the only dot whose visibility rule was a one-step range (`RangedEnabling` with min = max) and it stayed dark; it now uses `IndexedEnabling`, which says the same thing. The other 15 dots are unchanged (they worked on the MPC)
+
 ## 1.3.2 (2026-12-18)
 
 - The first page is now **OSC** (was FLOW). It holds the oscillator, its stack, the detune and the output, so it is named for what it is, like the LFO and ENVELOPE pages. Nothing about the parameters or the Q-Link order changes

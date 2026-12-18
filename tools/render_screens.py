@@ -84,6 +84,8 @@ def render(tab, defs, film, art, out):
             show = True
             for h in c["bounds"].get("additionalInvalidatingHandles", []):
                 kind, *a = h.split("/")
+                if kind == "IndexedEnabling":
+                    i, num = int(a[0]), int(a[1]); step = round(D[int(a[2].split()[-1])][0] * (num - 1)); show = show and step == i
                 if kind == "RangedEnabling":
                     lo, hi, num = int(a[0]), int(a[1]), int(a[2]); step = round(D[int(a[3].split()[-1])][0] * (num - 1)); show = show and lo <= step <= hi
             if show and cd["data"]["image"] in film: img.alpha_composite(film[cd["data"]["image"]], (bx, by))

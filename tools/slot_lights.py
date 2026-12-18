@@ -14,6 +14,12 @@ import make_art
 VOICES = "Parameter 1"                      # parameter 1 = Voices (the saved-state order is fixed)
 N = 16
 
+def handle(k):
+    """Dot k+1 shows while the Voices step is k .. N-1. The last dot is a one-step range: on the MPC a range with min = max left it
+    dark at 16 voices, so it uses the single-step rule instead (same meaning)."""
+    if k == N - 1: return "IndexedEnabling/%d/%d/%s" % (k, N, VOICES)
+    return "RangedEnabling/%d/%d/%d/%s" % (k, N - 1, N, VOICES)
+
 def main():
     skin = sys.argv[1].rstrip("/")
     tui = json.load(open(skin + "/TUI.json"))
@@ -32,7 +38,7 @@ def main():
             "handle remapping": {"version": 1, "map": []},
             "bounds": {"version": 2, "acceptsHWFocus": "No", "showWhenDataModelInvalid": "Show", "whenVisible": "Always",
                        "boundsType": "Absolute", "bounds": "%d %d 18 18" % (cx - 9, cy - 9),
-                       "additionalInvalidatingHandles": ["RangedEnabling/%d/%d/%d/%s" % (k, N - 1, N, VOICES)]}})
+                       "additionalInvalidatingHandles": [handle(k)]}})
     open(skin + "/TUI.json", "w").write(json.dumps(tui, indent=4))
     print("slot_lights: %d slot dots follow Voices" % N)
 
