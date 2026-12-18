@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.2 (2026-12-18)
+
+- The first page is now **OSC** (was FLOW). It holds the oscillator, its stack, the detune and the output, so it is named for what it is, like the LFO and ENVELOPE pages. Nothing about the parameters or the Q-Link order changes
+- The 16 slot dots on that page now follow the **Voices** knob: only as many as Voices is set to are lit, the rest are dim sockets (`tools/slot_lights.py`, using the MPC's conditional-visibility handle). To do this Voices became a 16-step control on screen (1 to 16), which it already was in practice
+- The screen mock (`tools/render_screens.py`) showed the old Volume default; fixed, and it draws the slot dots
+- Known: untested on hardware. If the dots stay dark or all lit on the MPC, `tools/slot_lights.py` is the only thing to look at; removing its line from `build.sh` brings back the plain page
+
 ## 1.3.1 (2026-12-18)
 
 - Chords no longer drive the output soft clipper hard. Each note is now scaled by 1/sqrt(Notes), so the sum of a chord has headroom (a held four-note chord peaked about 12 dB over the clipper's limit before, about 6 dB now at Notes 4, less at higher Notes). Single notes are quieter at higher Notes settings; Volume now defaults to -3 dB (was -6) to bring chords back to about their old loudness. The mono (Notes 1) factory presets keep their old level with Volume -6

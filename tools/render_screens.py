@@ -28,7 +28,7 @@ lg = lambda v, lo, hi: math.log(v / lo) / math.log(hi / lo)
 
 # parameter index -> (normalised value, display text, selected segment for switches), at the factory defaults.
 # Keep in step with src/NTP16.cpp.
-D = {0: ((-6 + 40) / 46, "-6.0 dB", None), 1: ((8 - 1) / 15, "8", None), 2: (0, "Unison", 0), 3: ((3 - 1) / 5, "3", None),
+D = {0: ((-3 + 40) / 46, "-3.0 dB", None), 1: ((8 - 1) / 15, "8", None), 2: (0, "Unison", 0), 3: ((3 - 1) / 5, "3", None),
      4: ((4 - 1) / 7, "4", None), 5: (.5, "0 st", None), 6: (.5, "0 ct", None), 7: (2 / 3, "Saw", None), 8: ((50 - 5) / 90, "50%", None),
      9: (.3, "30%", None), 10: (0, "Even", 0), 11: (.15, "15%", None), 12: (0, "0%", None), 13: (.5, "50%", None),
      14: (2 / 24, "2 st", None), 15: (.5, "Note", 1), 16: (lg(1, .05, 20), "1.00 Hz", None), 17: (0, "0%", None),
@@ -80,6 +80,14 @@ def render(tab, defs, film, art, out):
         cd = c["componentData"]; ty = cd["type"]; bx, by, bw, bh = [int(v) for v in c["bounds"]["bounds"].split()]
         if ty == "Label": text(d, (bx, by, bw, bh), cd["data"]["text"], cd["data"]["textStyle"]); continue
         if ty == "Envelope": draw_envelope_mock(img, (bx, by, bw, bh), cd["data"]); continue
+        if ty == "Image":                                    # the slot dots: shown while the default Voices reaches them
+            show = True
+            for h in c["bounds"].get("additionalInvalidatingHandles", []):
+                kind, *a = h.split("/")
+                if kind == "RangedEnabling":
+                    lo, hi, num = int(a[0]), int(a[1]), int(a[2]); step = round(D[int(a[3].split()[-1])][0] * (num - 1)); show = show and lo <= step <= hi
+            if show and cd["data"]["image"] in film: img.alpha_composite(film[cd["data"]["image"]], (bx, by))
+            continue
         if ty not in defs: continue
         remap = c["handle remapping"]["map"]; idx = int(remap[0]["value"].split()[-1]) if remap else None
         norm, disp, sel = D.get(idx, (0, "", None))

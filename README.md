@@ -6,9 +6,9 @@ Stack up to 16 band-limited oscillators per note, each morphing through sine, tr
 drift them, snap their phases together with sync, add FM and shape it all with a per-note envelope. The touch screen is a
 clean, flat layout: four pages of four columns, and every column is one group of Q-Link controls.
 
-| FLOW: the sound path | CONTROL: phase sync, FM, sub and controllers |
+| OSC: the sound path | CONTROL: phase sync, FM, sub and controllers |
 |:--:|:--:|
-| ![FLOW page](docs/images/screen-flow.png) | ![CONTROL page](docs/images/screen-control.png) |
+| ![OSC page](docs/images/screen-flow.png) | ![CONTROL page](docs/images/screen-control.png) |
 
 | ENVELOPE: times, sustain and a curve for each stage | LFO: one column per LFO |
 |:--:|:--:|

@@ -6,7 +6,7 @@
   "qlinkGroups": "columns",
   "pages": [
     {
-      "name": "FLOW",
+      "name": "OSC",
       "background": "page_flow.png",
       "controls": [
         {

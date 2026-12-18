@@ -47,6 +47,7 @@ case "$cmd" in
       echo "NO_ENVELOPE_WIDGET set: building without the MPC Envelope widget (the ENVELOPE page keeps its knobs; the graph area stays blank)"
     fi
     python3 tools/bake_captions.py "$SDK/plugins/$NAME/build/$FOLDER/Plugin Skins"     # captions into the button pictures (separate caption layers drew blank on hardware)
+    python3 tools/slot_lights.py "$SDK/plugins/$NAME/build/$FOLDER/Plugin Skins"      # the 16 slot dots follow the Voices knob
     BUILT="$SDK/plugins/$NAME/build/$FOLDER"
     if [ -z "${NO_SOUNDS_TILE:-}" ]; then
       # Sounds > INSTRUMENTS browser: a 270x110 tile, and (optionally) a Default preset so tapping the tile opens the plugin

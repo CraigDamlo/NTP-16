@@ -2,15 +2,15 @@
 
 Written so that any working session can pick the project up from this file, without the earlier conversation.
 
-## Where things stand: 1.3.1
+## Where things stand: 1.3.2
 
 What is in the repository today, built and verified (SDK simulator 19 of 19, SDK validator, envelope / wave / sub / controller / LFO tests):
 16-slot oscillator stack with four wave shapes on one Wave knob, sub oscillator, per-note ADSR with per-stage curves, phase sync, FM,
-mod wheel and aftertouch, four LFOs with tempo sync, four touch-screen pages (FLOW, CONTROL, ENVELOPE, LFO), flat UI with a
+mod wheel and aftertouch, four LFOs with tempo sync, four touch-screen pages (OSC, CONTROL, ENVELOPE, LFO), flat UI with a
 warning strip, Soap Box Rocket logo plate, Sounds-browser tile.
 50 parameters (indices 0 to 49). **Switch captions and LFO Shape pictures confirmed on an MPC (1.2.3 fix); the rest is not yet reported back from hardware.** Parameter order is permanent: new parameters are only ever appended.
 
-Shipped: 1.0.0, 1.1.0 (mod wheel and aftertouch), 1.2.0 (LFOs), 1.2.1 (rebuilt on SDK 1.2), 1.2.2 (LFO wave icons), 1.3.1 (chord headroom and click-free voice stealing), 1.3.0 (switch captions drawn into the button pictures, nine more factory sounds, all factory sounds as categorised MPC preset files). Details in `CHANGELOG.md`.
+Shipped: 1.0.0, 1.1.0 (mod wheel and aftertouch), 1.2.0 (LFOs), 1.2.1 (rebuilt on SDK 1.2), 1.2.2 (LFO wave icons), 1.3.2 (page renamed OSC, slot dots follow Voices), 1.3.1 (chord headroom and click-free voice stealing), 1.3.0 (switch captions drawn into the button pictures, nine more factory sounds, all factory sounds as categorised MPC preset files). Details in `CHANGELOG.md`.
 
 ## Next
 

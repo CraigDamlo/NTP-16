@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """NTP-16 touch-screen art: a clean, flat layout.
 
-Four pages (FLOW, CONTROL, ENVELOPE, LFO), four columns each; every column is one Q-Link group. The look is flat on purpose:
+Four pages (OSC, CONTROL, ENVELOPE, LFO), four columns each; every column is one Q-Link group. The look is flat on purpose:
 a dark ground, thin column lines, a coloured tab and title per column, and a warning strip along the bottom edge.
 
     python3 art/make_art.py                                 # regenerate assets/page_*.png in the current palette
@@ -113,18 +113,28 @@ def columns(img, normal, wide_tab=False):
     d = ImageDraw.Draw(img)
     for i in range(normal): d.rectangle([PLX[i] + 14, PY0, PLX[i] + PLW - 15, PY0 + 3], fill=tab_colour(i))
     if wide_tab: d.rectangle([PLX[normal] + 14, PY0, 1256, PY0 + 3], fill=tab_colour(normal))
-    areas = 4 if normal >= 3 else 3                                  # FLOW and CONTROL have four columns; ENVELOPE ends in one wide area
+    areas = 4 if normal >= 3 else 3                                  # OSC and CONTROL have four columns; ENVELOPE ends in one wide area
     for i in range(areas - 1):
         x = (PLX[i] + PLW + PLX[i + 1]) // 2
         d.line([(x, 44), (x, 598)], fill=mix(BG, CREAM, 0.14), width=1)
 
+SLOT_COL, SLOT_ROW = 2, 3                                            # the slot lights sit in column 3, row 4 of the OSC page
+
+def slot_centres():
+    """Centres (page pixels) of the 16 slots, slot 1 first: two rows of eight."""
+    x, y = COLX[SLOT_COL], ROWY[SLOT_ROW]
+    return [(x + 23 + c * 33, y + 34 + r * 30) for r in range(2) for c in range(8)]
+
 def slots(img, ci, ri):
-    """The 16 oscillator slots as a plain row of dots."""
+    """The 16 oscillator slots as a row of dim sockets. The lit dot of each slot (assets/slot_lit.png) is a separate component
+    that tools/slot_lights.py puts over its socket while Voices reaches that slot."""
     d = ImageDraw.Draw(img); x, y = COLX[ci], ROWY[ri]
-    for r in range(2):
-        for c in range(8):
-            cx, cy = x + 23 + c * 33, y + 34 + r * 30; d.ellipse([cx - 9, cy - 9, cx + 9, cy + 9], fill=GLOW)
+    for cx, cy in slot_centres(): d.ellipse([cx - 9, cy - 9, cx + 9, cy + 9], fill=mix(BG, CREAM, 0.10), outline=mix(BG, CREAM, 0.22))
     d.text((x + 12, y + 88), "16 OSCILLATOR SLOTS", font=MONO(10), fill=WMUTED, anchor="lm")
+
+def slot_lit(out):
+    s = 4; im = Image.new("RGBA", (18 * s, 18 * s), (0, 0, 0, 0)); ImageDraw.Draw(im).ellipse([0, 0, 18 * s - 1, 18 * s - 1], fill=GLOW + (255,) if len(GLOW) == 3 else GLOW)
+    im.resize((18, 18), Image.LANCZOS).save(os.path.join(out, "slot_lit.png"))
 
 def wave_legend(img, ci, ri):
     """Four tiny wave glyphs (sine, triangle, saw, pulse) in the name row of the Wave cell: the stops of the Wave knob."""
@@ -200,7 +210,7 @@ def page_lfo(out):
     header(img, ["LFO 1", "LFO 2", "LFO 3", "LFO 4"]); bottom_rail(img); img.convert("RGB").save(os.path.join(out, "page_lfo.png"))
 
 def render(key, out):
-    set_palette(key); os.makedirs(out, exist_ok=True); page_flow(out); page_ctrl(out); page_env(out); page_lfo(out)
+    set_palette(key); os.makedirs(out, exist_ok=True); page_flow(out); slot_lit(out); page_ctrl(out); page_env(out); page_lfo(out)
 
 def envelope_style(key):
     """Colours for the MPC's Envelope widget (tools/add_envelope.py), ARGB hex."""
@@ -225,5 +235,5 @@ if __name__ == "__main__":
     if a.list:
         for k, v in PALETTES.items(): print("%-11s %s" % (k, v[0]))
     else:
-        render(a.palette, a.out); print("wrote page_flow.png, page_ctrl.png, page_env.png, page_lfo.png (palette: %s)" % a.palette)
+        render(a.palette, a.out); print("wrote page_flow.png, slot_lit.png, page_ctrl.png, page_env.png, page_lfo.png (palette: %s)" % a.palette)
         if a.write_ui: write_ui(a.palette, os.path.join(HERE, "..", "ui.json")); print("updated ui.json")

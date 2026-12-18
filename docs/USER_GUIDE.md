@@ -59,15 +59,15 @@ Play from the pads, a keyboard or the sequencer.
 Each page is a grid of four columns, and **each column is a group of four Q-Link controls**. When you touch a control, the MPC outlines its whole
 column; the four Q-Link knobs of that column then control its parameters. The column titles tell you what each group does.
 
-### FLOW page: the sound path
+### OSC page: the sound path
 
-![FLOW page](images/screen-flow.png)
+![OSC page](images/screen-flow.png)
 
 | Column | Stage | Parameters | What it does to the sound |
 |---|---|---|---|
 | 1 | **OSCILLATOR** | Coarse, Fine, Wave, PWM | The raw material: pitch, the wave shape (Sine, Triangle, Saw, Pulse) and the pulse width |
 | 2 | **STACK** | Voices, Layout, Octaves, Notes | How the oscillators are stacked: how many slots, in what intervals, and how many notes |
-| 3 | **DETUNE** | Spread, Spread Mode, Drift | Detune and instability across the slots. The row of 16 dots is the 16 oscillator slots |
+| 3 | **DETUNE** | Spread, Spread Mode, Drift | Detune and instability across the slots. The 16 dots are the oscillator slots: as many light up as Voices is set to |
 | 4 | **OUTPUT** | Volume, Drive, Width, Bend | Output: level, saturation, stereo spread, pitch-bend range |
 
 ### CONTROL page: phase sync, FM, sub and controllers
