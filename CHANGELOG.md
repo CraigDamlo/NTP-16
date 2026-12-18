@@ -2,8 +2,9 @@
 
 ## 1.3.0 (2026-12-17)
 
-- Nine new factory programs, appended after the originals so existing program numbers do not move: Idle Core (a playable default with vibrato on the mod wheel), four leads (XE Prime, Jackass Flats, Dumbo, Tory II) and four pads (Timberwind, Pluto Drift, Orion Drive, Nuclear Furnace). Init Core is still the plain parameter defaults
-- New `tests/programs_test.cpp`: program count and order, Init Core equals the defaults, every program renders finite, audible, unclipped sound, Orion Drive's tempo-synced speeds read 1/8 and 4 bar
+- Factory sounds are now MPC preset files (`presets/presets.json`, built into `Presets/*.xpl`), so the MPC shows them in its categorised preset browser (Basic, Bass, Leads, Pads, Strings and Brass) instead of a flat list. The built-in programs are gone: a plugin ships preset files or programs, never both
+- Nine new sounds: Idle Core (a playable default with vibrato on the mod wheel; it is the first preset, so it is the sound a new instance starts with), four leads (XE Prime, Jackass Flats, Dumbo, Tory II) and four pads (Timberwind, Pluto Drift, Orion Drive, Nuclear Furnace). Init Core is still the plain parameter defaults
+- Known: the preset browser is untested on this MPC with NTP-16; saved projects keep their sound because the state holds the parameter values
 - Switch captions (Free / Note / Loop, Unison / Octaves / Fifths, ...) and the LFO Shape pictures are now drawn into the segment button pictures themselves (`tools/bake_captions.py`). On hardware the separate Label / Image layers over the buttons showed blank buttons
 - The invisible tap buttons are gone; the segment buttons take the taps
 - Confirmed on an MPC: the switches now show their captions and the LFO Shape pictures. The root cause of the blank layers is not known

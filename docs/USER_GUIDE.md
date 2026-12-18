@@ -51,7 +51,7 @@ Play from the pads, a keyboard or the sequencer.
 - **Sustain pedal** (MIDI CC 64) holds notes. **All Notes Off** is supported.
 - **Notes** sets the maximum number of simultaneous notes (1 to 8). When you play more, the oldest note is stolen. Set
   **Notes = 1** for a monophonic instrument.
-- The factory programs are in the plugin's **preset selector** on the MPC. Choosing one snaps all parameters to its values.
+- The factory presets are in the MPC's **preset browser** for the plugin, grouped in folders (Basic, Bass, Leads, Pads, Strings and Brass). Choosing one snaps all parameters to its values. The first one, **Idle Core**, is the sound a new instance starts with.
 
 ## 4. The four screens
 

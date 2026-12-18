@@ -1,0 +1,355 @@
+{
+  "presets": [
+    {
+      "folder": "Basic",
+      "name": "Idle Core",
+      "number": 0,
+      "values": {
+        "notes": 6,
+        "width": 60.0,
+        "attack": 8.0,
+        "release": 300.0,
+        "wheeldest": "LFO Depth",
+        "wheelamt": 100.0,
+        "touchdest": "Spread",
+        "touchamt": 25.0,
+        "lfo1dest": "Pitch",
+        "lfo1speed": 5.0,
+        "lfo1depth": 1.2
+      }
+    },
+    {
+      "folder": "Basic",
+      "name": "Init Core"
+    },
+    {
+      "folder": "Bass",
+      "name": "Phoebus Bass",
+      "values": {
+        "voices": 12,
+        "notes": 1,
+        "wave": 73.3,
+        "spread": 35.0,
+        "drift": 10.0,
+        "drive": 30.0,
+        "width": 30.0,
+        "attack": 2.0,
+        "sustain": 60.0,
+        "release": 80.0,
+        "atkcurve": 60.0,
+        "deccurve": 80.0,
+        "relcurve": 80.0,
+        "sublevel": 45.0
+      }
+    },
+    {
+      "folder": "Bass",
+      "name": "Hollow Bass",
+      "values": {
+        "voices": 6,
+        "notes": 1,
+        "wave": 33.3,
+        "spread": 14.0,
+        "drift": 8.0,
+        "drive": 20.0,
+        "width": 25.0,
+        "attack": 3.0,
+        "decay": 250.0,
+        "sustain": 55.0,
+        "release": 90.0,
+        "atkcurve": 50.0,
+        "deccurve": 70.0,
+        "relcurve": 70.0,
+        "sublevel": 55.0
+      }
+    },
+    {
+      "folder": "Leads",
+      "name": "Pewee Lead",
+      "values": {
+        "voices": 4,
+        "notes": 1,
+        "wave": 90.0,
+        "pwm": 40.0,
+        "spread": 20.0,
+        "drive": 25.0,
+        "syncmode": "Free",
+        "fmdepth": 20.0,
+        "fmratio": 2.0,
+        "decay": 200.0,
+        "release": 150.0,
+        "atkcurve": 60.0,
+        "deccurve": 70.0,
+        "relcurve": 70.0,
+        "lfo1dest": "Pitch",
+        "lfo1speed": 5.5,
+        "lfo1depth": 1.5
+      }
+    },
+    {
+      "folder": "Leads",
+      "name": "XE Prime",
+      "values": {
+        "notes": 1,
+        "wave": 62.0,
+        "spread": 40.0,
+        "drive": 35.0,
+        "attack": 3.0,
+        "decay": 250.0,
+        "sustain": 75.0,
+        "release": 120.0,
+        "sublevel": 25.0,
+        "wheeldest": "LFO Depth",
+        "wheelamt": 100.0,
+        "lfo1dest": "Pitch",
+        "lfo1speed": 5.5,
+        "lfo1depth": 1.2
+      }
+    },
+    {
+      "folder": "Leads",
+      "name": "Jackass Flats",
+      "values": {
+        "voices": 4,
+        "notes": 1,
+        "wave": 100.0,
+        "spread": 18.0,
+        "drive": 15.0,
+        "width": 70.0,
+        "lfo1dest": "PWM",
+        "lfo1shape": "Tri",
+        "lfo1speed": 0.6,
+        "lfo1depth": 35.0
+      }
+    },
+    {
+      "folder": "Leads",
+      "name": "Dumbo",
+      "values": {
+        "voices": 2,
+        "wave": 0.0,
+        "spread": 6.0,
+        "fmdepth": 45.0,
+        "fmratio": 2.0,
+        "attack": 1.0,
+        "decay": 700.0,
+        "sustain": 15.0,
+        "release": 400.0,
+        "deccurve": 80.0,
+        "touchdest": "FM Depth",
+        "touchamt": 40.0
+      }
+    },
+    {
+      "folder": "Leads",
+      "name": "Tory II",
+      "values": {
+        "layout": "Fifths",
+        "octaves": 2,
+        "notes": 1,
+        "wave": 70.0,
+        "spread": 12.0,
+        "drive": 50.0,
+        "attack": 4.0,
+        "decay": 400.0,
+        "sustain": 70.0,
+        "release": 160.0,
+        "touchdest": "Drive",
+        "touchamt": 30.0
+      }
+    },
+    {
+      "folder": "Pads",
+      "name": "Rover Pad",
+      "values": {
+        "voices": 16,
+        "layout": "Octaves",
+        "octaves": 2,
+        "notes": 6,
+        "wave": 76.7,
+        "spread": 60.0,
+        "sprmode": "Random",
+        "drift": 40.0,
+        "width": 85.0,
+        "syncmode": "Free",
+        "attack": 900.0,
+        "decay": 1500.0,
+        "release": 1400.0,
+        "atkcurve": 20.0,
+        "deccurve": 50.0,
+        "relcurve": 40.0,
+        "lfo1dest": "Spread",
+        "lfo1speed": 0.15,
+        "lfo1depth": 20.0
+      }
+    },
+    {
+      "folder": "Pads",
+      "name": "Timberwind",
+      "values": {
+        "voices": 12,
+        "notes": 6,
+        "wave": 55.0,
+        "spread": 50.0,
+        "drift": 35.0,
+        "width": 90.0,
+        "attack": 1200.0,
+        "decay": 2000.0,
+        "sustain": 85.0,
+        "release": 2500.0,
+        "wheeldest": "Wave",
+        "wheelamt": 30.0,
+        "lfo1dest": "Wave",
+        "lfo1shape": "Tri",
+        "lfo1speed": 0.1,
+        "lfo1depth": 12.0
+      }
+    },
+    {
+      "folder": "Pads",
+      "name": "Pluto Drift",
+      "values": {
+        "voices": 16,
+        "layout": "Octaves",
+        "octaves": 4,
+        "notes": 6,
+        "wave": 40.0,
+        "spread": 35.0,
+        "sprmode": "Random",
+        "drift": 50.0,
+        "drive": 10.0,
+        "width": 100.0,
+        "attack": 1800.0,
+        "release": 3000.0,
+        "sublevel": 30.0,
+        "lfo1dest": "Spread",
+        "lfo1speed": 0.07,
+        "lfo1depth": 25.0,
+        "lfo2dest": "Width",
+        "lfo2shape": "Tri",
+        "lfo2speed": 0.12,
+        "lfo2depth": 30.0
+      }
+    },
+    {
+      "folder": "Pads",
+      "name": "Orion Drive",
+      "values": {
+        "notes": 6,
+        "wave": 80.0,
+        "pwm": 45.0,
+        "attack": 200.0,
+        "decay": 600.0,
+        "release": 900.0,
+        "lfo1dest": "Volume",
+        "lfo1shape": "Tri",
+        "lfo1speed": 3.61,
+        "lfo1depth": -40.0,
+        "lfo2dest": "PWM",
+        "lfo2speed": 0.05,
+        "lfo2depth": 25.0,
+        "lfomode": "Sync"
+      }
+    },
+    {
+      "folder": "Pads",
+      "name": "Nuclear Furnace",
+      "values": {
+        "notes": 6,
+        "wave": 33.3,
+        "spread": 40.0,
+        "drift": 45.0,
+        "width": 85.0,
+        "fmdepth": 30.0,
+        "fmratio": 1.5,
+        "attack": 1500.0,
+        "release": 2200.0,
+        "touchdest": "FM Depth",
+        "touchamt": 40.0,
+        "lfo1dest": "FM Depth",
+        "lfo1shape": "Tri",
+        "lfo1speed": 0.05,
+        "lfo1depth": 30.0
+      }
+    },
+    {
+      "folder": "Pads",
+      "name": "Glass Choir",
+      "values": {
+        "voices": 16,
+        "layout": "Octaves",
+        "notes": 6,
+        "wave": 0.0,
+        "spread": 25.0,
+        "drift": 30.0,
+        "width": 85.0,
+        "syncmode": "Free",
+        "attack": 700.0,
+        "decay": 1200.0,
+        "sustain": 85.0,
+        "release": 1500.0,
+        "atkcurve": 20.0,
+        "deccurve": 40.0,
+        "relcurve": 40.0,
+        "lfo1dest": "Wave",
+        "lfo1shape": "Tri",
+        "lfo1speed": 0.08,
+        "lfo1depth": 20.0
+      }
+    },
+    {
+      "folder": "Pads",
+      "name": "Flux Flanger",
+      "values": {
+        "spread": 15.0,
+        "width": 70.0,
+        "syncmode": "Loop",
+        "syncrate": 0.5,
+        "attack": 20.0,
+        "decay": 600.0,
+        "sustain": 85.0,
+        "release": 400.0,
+        "atkcurve": 40.0
+      }
+    },
+    {
+      "folder": "Strings and Brass",
+      "name": "Kiwi Strings",
+      "values": {
+        "voices": 12,
+        "notes": 6,
+        "wave": 66.7,
+        "spread": 45.0,
+        "drift": 30.0,
+        "width": 90.0,
+        "syncmode": "Free",
+        "attack": 400.0,
+        "decay": 800.0,
+        "sustain": 85.0,
+        "release": 600.0,
+        "atkcurve": 20.0,
+        "deccurve": 50.0,
+        "relcurve": 40.0
+      }
+    },
+    {
+      "folder": "Strings and Brass",
+      "name": "NERVA Brass",
+      "values": {
+        "voices": 6,
+        "layout": "Octaves",
+        "wave": 86.7,
+        "pwm": 35.0,
+        "spread": 15.0,
+        "drive": 40.0,
+        "width": 40.0,
+        "syncskew": 30.0,
+        "attack": 80.0,
+        "decay": 400.0,
+        "sustain": 70.0,
+        "release": 200.0,
+        "atkcurve": 50.0
+      }
+    }
+  ]
+}

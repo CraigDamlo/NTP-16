@@ -10,7 +10,7 @@ mod wheel and aftertouch, four LFOs with tempo sync, four touch-screen pages (FL
 warning strip, Soap Box Rocket logo plate, Sounds-browser tile.
 50 parameters (indices 0 to 49). **Switch captions and LFO Shape pictures confirmed on an MPC (1.2.3 fix); the rest is not yet reported back from hardware.** Parameter order is permanent: new parameters are only ever appended.
 
-Shipped: 1.0.0, 1.1.0 (mod wheel and aftertouch), 1.2.0 (LFOs), 1.2.1 (rebuilt on SDK 1.2), 1.2.2 (LFO wave icons), 1.3.0 (switch captions drawn into the button pictures, nine more factory programs). Details in `CHANGELOG.md`.
+Shipped: 1.0.0, 1.1.0 (mod wheel and aftertouch), 1.2.0 (LFOs), 1.2.1 (rebuilt on SDK 1.2), 1.2.2 (LFO wave icons), 1.3.0 (switch captions drawn into the button pictures, nine more factory sounds, all factory sounds as categorised MPC preset files). Details in `CHANGELOG.md`.
 
 ## Next
 

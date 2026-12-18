@@ -77,7 +77,7 @@ block. WAV files land in `build/test-audio/` so you can listen to them.
 ## Changing the plugin
 
 - **Engine and parameters:** `src/NTP16.cpp`. **Append new parameters at the end** (the order is saved in projects) and add
-  them to the factory programs by index.
+  them to `presets/presets.json` by parameter id (a preset leaves out any value that stays at its default).
 - **Layout:** `ui.json`. Each page is a 4 × 4 grid in reading order (row by row), grouped into Q-Link **columns**. The ENVELOPE
   page's graph is not in `ui.json` (see post-build steps); its area, columns 3 and 4, is left empty there. Use the
   parameter's display name, as in the code. See the SDK's `docs/ui-guide.md`.

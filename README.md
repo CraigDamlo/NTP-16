@@ -38,7 +38,7 @@ clean, flat layout: four pages of four columns, and every column is one group of
   or volume) by an amount from -100% to +100%. Either can also scale the depth of all four LFOs.
 - **Four LFOs** with sine, triangle, saw and square shapes, free or tempo-synced, with optional restart on each note.
 - **Up to 8 notes** at once (oldest note stolen), stereo **Width** across the slots, **Drive** (tanh saturation).
-- **18 factory programs**, 50 parameters on four touch-screen pages mapped to the Q-Link knobs.
+- **18 factory presets** in five folders (Basic, Bass, Leads, Pads, Strings and Brass), 50 parameters on four touch-screen pages mapped to the Q-Link knobs.
 - **A picture tile in the Sounds browser** (Sounds → Instruments), 270 × 110 px with the Soap Box Rocket logo. Community-documented
   mechanism, **untested here**: see [tile/README.md](tile/README.md).
 - Runs on **32-bit and 64-bit MPCs** (MPC X, X SE, Live, Live II, One, One+, Key 61/37, Force, Live III, XL). Instrument
@@ -54,14 +54,14 @@ You need **MPC OS 3.10.1 or later**.
 3. On the MPC open **Preferences → Enhancements (Beta)** and turn on **Enable Enhancements** and **External Plugin Support**.
 4. Insert the drive (or restart the MPC). Create a plugin program on an instrument track and pick **NTP-16** under
    **External Plugins**.
-5. Play it from the pads or a keyboard, then try the factory programs in the plugin's preset selector.
+5. Play it from the pads or a keyboard, then try the factory presets in the plugin's preset browser.
 
 Full walkthrough, sound-design recipes and troubleshooting: **[User guide](docs/USER_GUIDE.md)**.
 
 > Third-party plugins are **not supported by Akai / inMusic**, and a faulty plugin can freeze or crash the MPC.
 > **Save your work often**, and test thoroughly before relying on any plugin live.
 
-## Factory programs
+## Factory presets
 
 | # | Program | Character |
 |---|---|---|
@@ -118,7 +118,7 @@ Details in [docs/BUILDING.md](docs/BUILDING.md).
 ## Repository layout
 
 ```
-src/NTP16.cpp          the plugin: engine, parameters, factory programs
+src/NTP16.cpp          the plugin: engine and parameters (factory sounds are in presets/presets.json)
 src/shaped_env.h       the ADSR envelope with per-stage curves
 src/modulation.h       modulation destinations and scalings
 src/lfo.h              LFO shapes, modes and tempo maths

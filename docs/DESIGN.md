@@ -140,7 +140,7 @@ c < 0     the mirror image of the above               slow then fast
 
 **Unlike the SDK's stock ADSR.** The framework's ADSR is analog-style, where Decay and Release behave like time constants. Here
 times are full stage durations, so a patch voiced on a conventional analog-style envelope will sound different until its
-curves are set to match (positive curves approach the analog behaviour). The factory programs are voiced with curves for this
+curves are set to match (positive curves approach the analog behaviour). The factory presets are voiced with curves for this
 reason.
 
 **The curve direction on the MPC's widget.** The MPC's envelope widget has its own shape handles. This design assumes a handle
@@ -154,8 +154,8 @@ live Sustain change with no step. `./build.sh test` runs it.
 
 ## Parameter and state compatibility
 
-Parameter order is the saved-state contract with the MPC, so it is append-only. The factory programs are built in code
-(`addProgram`) and appear in the plugin's preset selector.
+Parameter order is the saved-state contract with the MPC, so it is append-only. The factory sounds are MPC preset files, made from
+`presets/presets.json` (by parameter id, listing only values that differ from the defaults) and shown in the MPC's preset browser.
 
 ## Measurements
 

@@ -7,7 +7,7 @@ On an MPC, **Sounds → INSTRUMENTS** shows each plugin as a picture tile. `soun
 > by the community project [open-mpc/mpc-vst-plugins](https://github.com/open-mpc/mpc-vst-plugins), whose author reports it
 > verified on an MPC Key 37 (OS 3.9.1): a plugin folder holding `Plugin Skins/browser_images/soundsmode.png` is drawn as that
 > picture, and tapping the tile opens the plugin's preset page, which lists the `.xpl` files in the plugin's `Presets/` folder.
-> Without a preset, tapping the tile does nothing. **This has not been tested with NTP-16 or on a Live III.**
+> Without a preset, tapping the tile does nothing. (NTP-16 ships 18 preset files in `Presets/`, made from `presets/presets.json`, so the tile has presets to show.) **This has not been tested with NTP-16 or on a Live III.**
 
 ## Making the tile tappable: add a Default preset
 
