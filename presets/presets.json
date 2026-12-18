@@ -26,6 +26,7 @@
       "folder": "Bass",
       "name": "Phoebus Bass",
       "values": {
+        "volume": -6.0,
         "voices": 12,
         "notes": 1,
         "wave": 73.3,
@@ -46,6 +47,7 @@
       "folder": "Bass",
       "name": "Hollow Bass",
       "values": {
+        "volume": -6.0,
         "voices": 6,
         "notes": 1,
         "wave": 33.3,
@@ -67,6 +69,7 @@
       "folder": "Leads",
       "name": "Pewee Lead",
       "values": {
+        "volume": -6.0,
         "voices": 4,
         "notes": 1,
         "wave": 90.0,
@@ -90,6 +93,7 @@
       "folder": "Leads",
       "name": "XE Prime",
       "values": {
+        "volume": -6.0,
         "notes": 1,
         "wave": 62.0,
         "spread": 40.0,
@@ -110,6 +114,7 @@
       "folder": "Leads",
       "name": "Jackass Flats",
       "values": {
+        "volume": -6.0,
         "voices": 4,
         "notes": 1,
         "wave": 100.0,
@@ -144,6 +149,7 @@
       "folder": "Leads",
       "name": "Tory II",
       "values": {
+        "volume": -6.0,
         "layout": "Fifths",
         "octaves": 2,
         "notes": 1,
@@ -235,6 +241,7 @@
       "folder": "Pads",
       "name": "Orion Drive",
       "values": {
+        "volume": 0.0,
         "notes": 6,
         "wave": 80.0,
         "pwm": 45.0,

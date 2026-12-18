@@ -65,7 +65,7 @@ public:
         info.name         = "NTP-16";
         info.vendor       = "Soap Box Rocket";   // must match plugin.json "manufacturer"
         info.uniqueId     = MPC_FOURCC(kUid[0], kUid[1], kUid[2], kUid[3]);
-        info.version      = 1300;
+        info.version      = 1310;
         info.isInstrument = true;
         info.numInputs    = 0;
         info.numOutputs   = 2;
@@ -77,7 +77,7 @@ public:
     {
         using namespace mpc;
         // Parameter 0 is nudged by the host on load: Volume is harmless.
-        addParam(floatParam (kIdVolume,  "Volume",      -40.0f, 6.0f, -6.0f, "dB", 1));
+        addParam(floatParam (kIdVolume,  "Volume",      -40.0f, 6.0f, -3.0f, "dB", 1));
         addParam(intParam   ("voices",   "Voices",      1, 16, 8));
         addParam(choiceParam("layout",   "Layout",      {"Unison", "Octaves", "Fifths"}, 0));
         addParam(intParam   ("octaves",  "Octaves",     1, 6, 3));
@@ -192,6 +192,7 @@ private:
     static constexpr int kSlots = 16;
     static constexpr int kNumVoices = 8;
     static constexpr int kChunk = 32;
+    static constexpr float kStealFadeMs = 4.0f;
 
     struct Voice
     {
@@ -347,6 +348,7 @@ private:
         s_.layout   = getInt(kLayout);
         s_.octaves  = getInt(kOctaves);
         s_.notes    = getInt(kNotes);
+        noteScaleTarget_ = 1.0f / std::sqrt((float)s_.notes);               // headroom: the more notes may sound, the quieter each one is
         s_.coarse   = (float)getInt(kCoarse);
         s_.fine     = get(kFine);
         k_.pw       = get(kPwm) * 0.01f;
@@ -404,12 +406,24 @@ private:
         for (int k = 0; k < kSlots; ++k) v.phase[k] = wrapPhase(s_.syncSkew * (float)k / (float)s_.nSlots);
     }
 
+    // Voice limit reached: free the oldest voice that is already releasing, and only if there is none the oldest held one.
+    // The victim does not cut off: its sound is copied to a "ghost" that fades out over a few milliseconds (no click).
     void killOldest()
     {
         int best = -1;
-        for (int i = 0; i < kNumVoices; ++i)
-            if (alloc_.isActive(i) && (best < 0 || alloc_.slot(i).order < alloc_.slot(best).order)) best = i;
-        if (best >= 0) { voices_[best].env.reset(); alloc_.voiceFinished(best); }
+        for (int pass = 0; pass < 2 && best < 0; ++pass)                   // pass 0: releasing voices only, pass 1: any
+            for (int i = 0; i < kNumVoices; ++i)
+                if (alloc_.isActive(i) && (pass == 1 || !alloc_.isHeld(i)) && (best < 0 || alloc_.slot(i).order < alloc_.slot(best).order)) best = i;
+        if (best < 0) return;
+        ghostVoice(best);
+        voices_[best].env.reset(); alloc_.voiceFinished(best);
+    }
+
+    void ghostVoice(int vi)
+    {
+        if (voices_[vi].env.level() < 1.0e-4f) return;                      // already silent: nothing to fade
+        for (auto& g : ghosts_)
+            if (!g.env.isActive()) { g = voices_[vi]; g.env.fadeOut(kStealFadeMs); return; }
     }
 
     void handleMidi(const mpc::MidiEvent& ev)
@@ -418,7 +432,9 @@ private:
         {
             if (ntp::lfoRestarts(lfoMode_)) restartLfos();
             for (int guard = 0; guard < kNumVoices && alloc_.numActive() >= s_.notes; ++guard) killOldest();
-            const int vi = alloc_.noteOn(ev.note(), ev.velocity());
+            bool stolen = false;
+            const int vi = alloc_.noteOn(ev.note(), ev.velocity(), &stolen);
+            if (stolen) ghostVoice(vi);                                      // (cannot happen while Notes <= the voice count; kept as a guard)
             Voice& v = voices_[vi];
             v.note = ev.note();
             v.velGain = 0.25f + 0.75f * ((float)ev.velocity() / 127.0f);
@@ -475,6 +491,7 @@ private:
         {
             const int n = (to - from) < kChunk ? (to - from) : kChunk;
             applyModulation(n);
+            noteScale_ += (noteScaleTarget_ - noteScale_) * 0.2f;           // glide when Notes changes (about 1.5 ms per step of 0.2)
             for (int vi = 0; vi < kNumVoices; ++vi)
             {
                 Voice& v = voices_[vi];
@@ -482,6 +499,7 @@ private:
                 renderVoice(v, L + from, R + from, n, L != R);
                 if (!v.env.isActive()) alloc_.voiceFinished(vi);
             }
+            for (auto& g : ghosts_) if (g.env.isActive()) renderVoice(g, L + from, R + from, n, L != R);
             applyMaster(L + from, R + from, n);
             from += n;
         }
@@ -532,7 +550,7 @@ private:
                 v.subPhase += subInc; if (v.subPhase >= 1.0f) v.subPhase -= 1.0f;
                 sumL += sub; sumR += sub;
             }
-            const float g = v.env.process() * v.velGain;
+            const float g = v.env.process() * v.velGain * noteScale_;
             outL[i] += sumL * g;
             if (stereo) outR[i] += sumR * g;
         }
@@ -540,7 +558,8 @@ private:
 
     float sr_ = 44100.0f;
     ntp::SineLUT sine_;
-    Voice voices_[kNumVoices];
+    Voice voices_[kNumVoices], ghosts_[kNumVoices];                         // ghosts: stolen voices fading out
+    float noteScale_ = 0.5f, noteScaleTarget_ = 0.5f;
     VoiceAllocator<kNumVoices> alloc_;
     Smoother vol_;
     Xorshift32 rng_{0xBADC0DEu};

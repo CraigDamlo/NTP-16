@@ -5,11 +5,11 @@ ever appended at the end.
 
 | # | Parameter | Page / column | Range | Default | What it does |
 |---|---|---|---|---|---|
-| 0 | Volume | FLOW 4 (Output) | −40 to +6 dB | −6 dB | Output level (smoothed over 10 ms) |
+| 0 | Volume | FLOW 4 (Output) | −40 to +6 dB | −3 dB | Output level (smoothed over 10 ms) |
 | 1 | Voices | FLOW 2 (Stack) | 1 to 16 | 8 | Oscillator slots per note. Each slot is one oscillator that morphs through four shapes |
 | 2 | Layout | FLOW 2 | Unison, Octaves, Fifths | Unison | How slots are spaced in pitch (see below) |
 | 3 | Octaves | FLOW 2 | 1 to 6 | 3 | Range of the Octaves / Fifths layout |
-| 4 | Notes | FLOW 2 | 1 to 8 | 4 | Maximum simultaneous notes; the oldest is stolen. 1 = mono |
+| 4 | Notes | FLOW 2 | 1 to 8 | 4 | Maximum simultaneous notes; each note is scaled by 1/√Notes, so a chord keeps its headroom. At the limit the oldest releasing note is stolen first (then the oldest held one) and fades out over 4 ms. 1 = mono |
 | 5 | Coarse | FLOW 1 (Oscillator) | −36 to +36 st | 0 | Tuning in semitones |
 | 6 | Fine | FLOW 1 | −100 to +100 ct | 0 | Tuning in cents |
 | 7 | Wave | FLOW 1 | 0 to 100% | 66.7% (Saw) | Wave shape: Sine (0%), Triangle (33%), Saw (67%), Pulse (100%), crossfading in between, with sticky stops |

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1 (2026-12-18)
+
+- Chords no longer drive the output soft clipper hard. Each note is now scaled by 1/sqrt(Notes), so the sum of a chord has headroom (a held four-note chord peaked about 12 dB over the clipper's limit before, about 6 dB now at Notes 4, less at higher Notes). Single notes are quieter at higher Notes settings; Volume now defaults to -3 dB (was -6) to bring chords back to about their old loudness. The mono (Notes 1) factory presets keep their old level with Volume -6
+- Stolen notes no longer cut off. When Notes is reached the oldest releasing note goes first (before any held note), and it fades out over 4 ms on a ghost voice instead of stopping dead. Playing a chord during the previous chord's release no longer clicks
+- Known: untested on hardware. At Notes 4 a full four-note chord still saturates the clipper a little on its first attack (the notes' phases line up); Notes 6 to 8 keeps it clean
+
 ## 1.3.0 (2026-12-17)
 
 - Factory sounds are now MPC preset files (`presets/presets.json`, built into `Presets/*.xpl`), so the MPC shows them in its categorised preset browser (Basic, Bass, Leads, Pads, Strings and Brass) instead of a flat list. The built-in programs are gone: a plugin ships preset files or programs, never both

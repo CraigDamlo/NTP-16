@@ -49,8 +49,9 @@ Play from the pads, a keyboard or the sequencer.
 - **Pitch bend** works with the range set by **Bend** (default 2 semitones).
 - **Mod wheel** and **aftertouch** move whatever you choose in the CONTROLLERS column (see below).
 - **Sustain pedal** (MIDI CC 64) holds notes. **All Notes Off** is supported.
-- **Notes** sets the maximum number of simultaneous notes (1 to 8). When you play more, the oldest note is stolen. Set
-  **Notes = 1** for a monophonic instrument.
+- **Notes** sets the maximum number of simultaneous notes (1 to 8). When you play more, the oldest releasing note is stolen
+  first (it fades out over 4 ms). Each note is scaled by 1/√Notes so chords keep their headroom: a high Notes setting makes single
+  notes quieter, and **Volume** brings them back. Set **Notes = 1** for a monophonic instrument.
 - The factory presets are in the MPC's **preset browser** for the plugin, grouped in folders (Basic, Bass, Leads, Pads, Strings and Brass). Choosing one snaps all parameters to its values. The first one, **Idle Core**, is the sound a new instance starts with.
 
 ## 4. The four screens

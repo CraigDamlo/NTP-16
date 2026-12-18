@@ -43,6 +43,8 @@ public:
 
     void noteOn()  { stage_ = Attack; p_ = 0.0; from_ = level_; }                      // attack starts from wherever the level is
     void noteOff() { if (stage_ != Idle && stage_ != Release) { stage_ = Release; p_ = 0.0; from_ = level_; } }
+    // A voice that is being stolen: fade it out over a few milliseconds from wherever it is, whatever the Release setting.
+    void fadeOut(float ms) { if (stage_ == Idle) return; stage_ = Release; p_ = 0.0; from_ = level_; dpR_ = perSample(ms); cR_ = 0.0f; }
     void reset()   { stage_ = Idle; p_ = 0.0; level_ = 0.0f; from_ = 0.0f; }
     bool isActive() const { return stage_ != Idle; }
     float level() const { return level_; }
